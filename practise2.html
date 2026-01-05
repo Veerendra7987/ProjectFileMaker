@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Document</title>
+</head>
+<body>
+<script>
+  function f2() {
+    var x = document.getElementById("t1");
+    x.value = x.value.toUpperCase();
+  }
+</script>
+  <label>Enter Your Name</label>
+  <input type="text" id="t1" onblur="f2()">
+</body>
+</html>

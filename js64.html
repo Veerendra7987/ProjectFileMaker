@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+
+  <meta name="description" content="Event Handling in JavaScript">
+  <meta name="keywords" content="JavaScript Events, Event Handling, Event Bubbling">
+  <title>JavaScript Event Handling</title>
+</head>
+<body>
+  <h1>Events</h1>
+  <p>Events are specific actions that occur on a webpage, usually triggered by the user (like a click or a key press).</p>
+
+  <h1>Event Handling</h1>
+  <p>Event Handling is the process of defining specific actions to be performed when an event occurs on a web element.</p>
+
+  <h1>Event Bubbling</h1>
+  <p>In the event bubbling model, events start from the deepest (target) element and bubble up to the outer elements in the DOM hierarchy.</p>
+  <p>Example: <code>body → onLoad → p, h1, table</code></p>
+
+  <h1>Life Cycle of an Event</h1>
+  <ul>
+    <li>User performs an action that raises an event.</li>
+    <li>The event object is updated to reflect the event state.</li>
+    <li>The event is fired (triggered).</li>
+    <li>The event bubbles through the DOM hierarchy (if bubbling is supported).</li>
+    <li>The event handler is invoked to perform the specified action.</li>
+  </ul>
+
+  <h1>Common Event Types</h1>
+  <h2>Keyboard Events</h2>
+  <ul>
+    <li>onkeypress</li>
+    <li>onkeydown</li>
+    <li>onkeyup</li>
+    <li>onselect</li>
+    <li>onscroll</li>
+  </ul>
+
+  <h2>Mouse / Touch Events</h2>
+  <ul>
+    <li>onclick</li>
+    <li>ondblclick</li>
+    <li>onmouseover</li>
+    <li>onmouseout</li>
+    <li>onmousedown</li>
+    <li>onmouseup</li>
+    <li>onmousemove</li>
+    <li>ondrag</li>
+    <li>ondragstart</li>
+    <li>ondrop</li>
+    <li>onscroll</li>
+  </ul>
+
+  <h2>Window Events</h2>
+  <ul>
+    <li>onfocus</li>
+    <li>onblur</li>
+    <li>onselectstart</li>
+    <li>onload</li>
+    <li>onerror</li>
+  </ul>
+
+  <h2>Other Input Types</h2>
+  <p>Event inputs can also be triggered by voice, image recognition, or sensors depending on the device and technology used.</p>
+</body>
+</html>

@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Join The Competition</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .apply-section {
+            width: 100%;
+            max-width: 900px;
+        }
+
+        .apply-container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        .apply-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .apply-header h1 {
+            font-size: 2.5rem;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .fire {
+            display: inline-block;
+            animation: bounce 0.5s infinite alternate;
+        }
+
+        @keyframes bounce {
+            from { transform: translateY(0); }
+            to { transform: translateY(-10px); }
+        }
+
+        .apply-header p {
+            font-size: 1.2rem;
+            color: #666;
+        }
+
+        .contest-frame {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            border-radius: 15px;
+            padding: 40px;
+        }
+
+        .vs-container {
+            display: flex;
+            align-items: center;
+            justify-content: space-around;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .contestant {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+        }
+
+        .contestant-card {
+            width: 250px;
+            height: 350px;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            transition: transform 0.3s ease;
+            background: #ddd;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .contestant-card:hover {
+            transform: scale(1.05);
+        }
+
+        .contestant-card img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .placeholder {
+            color: #999;
+            font-size: 1.2rem;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .mystery-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .mystery-box {
+            text-align: center;
+            color: white;
+        }
+
+        .mystery-box i {
+            font-size: 6rem;
+            margin-bottom: 20px;
+            animation: pulse 2s infinite;
+        }
+
+        .mystery-box p {
+            font-size: 1.3rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.1); opacity: 0.8; }
+        }
+
+        .apply-vs-badge {
+            font-size: 3rem;
+            font-weight: bold;
+            color: #ff6b6b;
+            background: white;
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.2);
+            flex-shrink: 0;
+        }
+
+        .upload-btn {
+            margin-top: 20px;
+            padding: 12px 30px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .upload-btn:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .upload-btn i {
+            font-size: 1.2rem;
+        }
+
+        input[type="file"] {
+            display: none;
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 20px;
+            opacity: 0.5;
+            pointer-events: none;
+        }
+
+        .submit-btn.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .submit-btn.active:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.5);
+        }
+
+        .submit-btn i {
+            margin-right: 10px;
+        }
+
+        @media (max-width: 768px) {
+            .vs-container {
+                flex-direction: column;
+            }
+
+            .apply-vs-badge {
+                transform: rotate(90deg);
+                margin: 20px 0;
+            }
+
+            .contestant-card {
+                width: 200px;
+                height: 280px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="apply-section">
+        <div class="apply-container">
+            <div class="apply-header">
+                <h1>Join The Competition <span class="fire">🔥</span></h1>
+                <p>Think you've got what it takes? Apply now!</p>
+            </div>
+
+            <div class="contest-frame">
+                <div class="vs-container">
+                    <div class="contestant">
+                        <div class="contestant-card" id="uploadedImageContainer">
+                            <div class="placeholder">Your Photo Here</div>
+                        </div>
+                        <input type="file" id="fileInput" accept="image/*">
+                        <button class="upload-btn" onclick="document.getElementById('fileInput').click()">
+                            <i class="bi bi-camera-fill"></i> Choose Picture
+                        </button>
+                    </div>
+
+                    <div class="apply-vs-badge">VS</div>
+
+                    <div class="contestant">
+                        <div class="contestant-card mystery-card">
+                            <div class="mystery-box">
+                                <i class="bi bi-question-circle-fill"></i>
+                                <p>Mystery Opponent</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <button class="submit-btn" id="submitBtn">
+                    <i class="bi bi-check-circle-fill"></i> Submit Application
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const fileInput = document.getElementById('fileInput');
+        const uploadedImageContainer = document.getElementById('uploadedImageContainer');
+        const submitBtn = document.getElementById('submitBtn');
+        let selectedImage = null;
+
+        fileInput.addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            
+            if (file) {
+                const reader = new FileReader();
+                
+                reader.onload = function(event) {
+                    selectedImage = event.target.result;
+                    uploadedImageContainer.innerHTML = `<img src="${selectedImage}" alt="Your Photo">`;
+                    submitBtn.classList.add('active');
+                };
+                
+                reader.readAsDataURL(file);
+            }
+        });
+
+        submitBtn.addEventListener('click', function() {
+            if (selectedImage) {
+                alert('Application submitted successfully! 🎉');
+                // Here you would typically send the data to your server
+                console.log('Image ready for submission');
+            }
+        });
+    </script>
+</body>
+</html>

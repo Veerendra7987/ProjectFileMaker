@@ -1,0 +1,1656 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Hot or Not - Competition</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.11.1/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400..700&family=Poppins:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            height: 100%;
+            overflow: hidden;
+        }
+
+        body {
+            font-family: 'Caveat', cursive;
+            background: #fafafa;
+            height: 100vh;
+            width: 100vw;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .hero-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            overflow: hidden;
+            pointer-events: none;
+        }
+
+        .gradient-orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(100px);
+            opacity: 0.08;
+            animation: float 20s ease-in-out infinite;
+        }
+
+        .orb-1 {
+            width: 600px;
+            height: 600px;
+            background: radial-gradient(circle, #F73B20, transparent);
+            top: -10%;
+            right: -10%;
+            animation-duration: 25s;
+        }
+
+        .orb-2 {
+            width: 500px;
+            height: 500px;
+            background: radial-gradient(circle, #ff5238, transparent);
+            bottom: -15%;
+            left: -10%;
+            animation-duration: 20s;
+            animation-delay: 2s;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            33% { transform: translate(50px, -80px) scale(1.1); }
+            66% { transform: translate(-50px, 50px) scale(0.9); }
+        }
+
+        .tab-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            z-index: 100;
+            display: flex;
+            justify-content: center;
+            padding: 15px 20px;
+            box-shadow: 0 4px 20px rgba(247, 59, 32, 0.1);
+            border-bottom: 1px solid rgba(247, 59, 32, 0.15);
+        }
+
+        .tab-nav {
+            display: flex;
+            gap: 15px;
+            background: rgba(247, 59, 32, 0.05);
+            border-radius: 50px;
+            padding: 8px;
+            border: 1px solid rgba(247, 59, 32, 0.1);
+        }
+
+        .tab-btn {
+            padding: 12px 35px;
+            font-size: 1.2rem;
+            font-weight: 700;
+            font-family: 'Caveat', cursive;
+            color: rgba(26, 26, 26, 0.6);
+            background: transparent;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .tab-btn.active {
+            background: linear-gradient(135deg, #F73B20, #ff5238);
+            color: white;
+            box-shadow: 0 4px 20px rgba(247, 59, 32, 0.3);
+        }
+
+        .tab-btn:hover:not(.active) {
+            color: #F73B20;
+            background: rgba(247, 59, 32, 0.1);
+        }
+
+        .tab-content {
+            display: none;
+            position: fixed;
+            top: 70px;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            overflow: hidden;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .voting-section {
+            height: 100%;
+            overflow-y: scroll;
+            overflow-x: hidden;
+            scroll-snap-type: y mandatory;
+            scroll-behavior: smooth;
+            background: #ffffff;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .competition-card {
+            scroll-snap-align: start;
+            scroll-snap-stop: always;
+            height: 100%;
+            width: 100%;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .split-container {
+            width: 100%;
+            height: 100%;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            position: relative;
+        }
+
+        .competitor-side {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid rgba(247, 59, 32, 0.1);
+        }
+
+        .competitor-side:hover {
+            transform: scale(1.01);
+            border-color: rgba(247, 59, 32, 0.3);
+        }
+
+        .competitor-side.selected {
+            z-index: 10;
+            border-color: #F73B20;
+        }
+        /* ===== IMAGE WRAPPER WITH BLUR BACKGROUND ===== */
+.image-wrapper {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background-size: cover;
+  background-position: center;
+}
+
+/* blurred background */
+.image-wrapper::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: inherit;
+  background-size: cover;
+  background-position: center;
+  filter: blur(30px);
+  transform: scale(1.2);
+  z-index: 1;
+}
+
+/* main image */
+.competitor-image {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center;
+  background: transparent; /* black removed */
+}
+
+        /* .competitor-image {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            object-position: center center;
+            background: #000;
+        } */
+
+        .competitor-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(255, 255, 255, 0);
+            transition: all 0.3s ease;
+            pointer-events: none;
+        }
+
+        .competitor-side:not(.selected) .competitor-overlay {
+            background: rgba(0, 0, 0, 0.2);
+        }
+
+        .selection-border {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            border: 0px solid #F73B20;
+            transition: all 0.3s ease;
+            pointer-events: none;
+            z-index: 5;
+        }
+
+        .competitor-side.selected .selection-border {
+            border-width: 6px;
+            box-shadow: inset 0 0 40px rgba(247, 59, 32, 0.3);
+        }
+
+        .selection-indicator {
+            position: absolute;
+            top: 100px;
+            left: 50%;
+            transform: translateX(-50%) scale(0);
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, #F73B20, #ff5238);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: all 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            box-shadow: 0 10px 30px rgba(247, 59, 32, 0.5);
+            z-index: 20;
+            border: 3px solid white;
+        }
+
+        .competitor-side.selected .selection-indicator {
+            opacity: 1;
+            transform: translateX(-50%) scale(1);
+        }
+
+        .selection-indicator i {
+            color: white;
+            font-size: 3rem;
+        }
+
+        .user-info-container {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            padding: 15px 12px 20px;
+            background: linear-gradient(to top, rgba(255, 255, 255, 0.98), rgba(255, 255, 255, 0.8), transparent);
+            z-index: 15;
+        }
+
+        .user-info-content {
+            background: rgba(247, 59, 32, 0.05);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(247, 59, 32, 0.2);
+            border-radius: 15px;
+            padding: 12px;
+        }
+
+        .username {
+            color: #1a1a1a;
+            font-size: 1.4rem;
+            font-weight: 700;
+            margin-bottom: 6px;
+            text-align: center;
+        }
+
+        .user-stats {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            color: rgba(26, 26, 26, 0.7);
+            font-size: 1rem;
+        }
+
+        .stat {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .stat i {
+            color: #F73B20;
+        }
+
+        .vs-badge-container {
+            position: absolute;
+            top: 50% !important;
+            left: 50% !important;
+            transform: translate(-50%, -50%);
+            z-index: 30;
+            pointer-events: none;
+        }
+
+        .vs-badge {
+            width: 70px;
+            height: 70px;
+            background: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            font-weight: 900;
+            color: #F73B20;
+            box-shadow: 0 10px 40px rgba(247, 59, 32, 0.4);
+            animation: pulse 2s infinite;
+            border: 4px solid #F73B20;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.15); }
+        }
+
+        .apply-section {
+            font-family: 'Poppins', sans-serif;
+            background: #fafafa;
+            height: 100%;
+            padding: 40px 20px;
+            overflow-y: scroll;
+            overflow-x: hidden;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .apply-container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .apply-header {
+            text-align: center;
+            margin-bottom: 40px;
+            animation: fadeInDown 0.8s ease;
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .apply-header h1 {
+            font-size: 2.5rem;
+            font-weight: 900;
+            color: #1a1a1a;
+            margin-bottom: 10px;
+        }
+
+        .apply-header .fire {
+            color: #F73B20;
+            font-size: 3rem;
+            display: inline-block;
+            animation: fireFlicker 1.5s infinite;
+        }
+
+        @keyframes fireFlicker {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        .apply-header p {
+            font-size: 1.1rem;
+            color: rgba(26, 26, 26, 0.6);
+            font-weight: 500;
+        }
+
+        .contest-frame {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 4px 20px rgba(247, 59, 32, 0.1);
+            animation: fadeInUp 0.8s ease;
+            border: 1px solid rgba(247, 59, 32, 0.15);
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .vs-container {
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            gap: 30px;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .contestant {
+            position: relative;
+            transition: all 0.4s ease;
+        }
+
+        .contestant:hover {
+            transform: scale(1.05);
+        }
+
+        .contestant-card {
+            background: white;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 8px 30px rgba(247, 59, 32, 0.15);
+            transition: all 0.4s ease;
+            border: 2px solid rgba(247, 59, 32, 0.1);
+        }
+
+        .contestant:hover .contestant-card {
+            box-shadow: 0 12px 40px rgba(247, 59, 32, 0.25);
+            border-color: rgba(247, 59, 32, 0.3);
+        }
+
+        .contestant img {
+            width: 100%;
+            height: 320px;
+            object-fit: contain;
+            object-position: center center;
+            display: block;
+            transition: transform 0.4s ease;
+            background: #f5f5f5;
+        }
+
+        .contestant:hover img {
+            transform: scale(1.05);
+        }
+
+        .apply-vs-badge {
+            width: 90px;
+            height: 90px;
+            background: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.2rem;
+            font-weight: 900;
+            color: #F73B20;
+            box-shadow: 0 0 40px rgba(247, 59, 32, 0.3);
+            animation: pulsered 2s infinite;
+            border: 4px solid #F73B20;
+        }
+
+        @keyframes pulsered {
+            0%, 100% {
+                transform: scale(1);
+                box-shadow: 0 0 40px rgba(247, 59, 32, 0.3);
+            }
+            50% {
+                transform: scale(1.15);
+                box-shadow: 0 0 60px rgba(247, 59, 32, 0.5);
+            }
+        }
+
+        .apply-btn {
+            display: block;
+            width: 100%;
+            max-width: 320px;
+            margin: 0 auto;
+            padding: 18px 40px;
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: white;
+            background: linear-gradient(135deg, #F73B20 0%, #ff5238 100%);
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 6px 20px rgba(247, 59, 32, 0.3);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .apply-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(247, 59, 32, 0.5);
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            overflow-y: auto;
+            backdrop-filter: blur(5px);
+        }
+
+        .modal.active {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal-content {
+            background: white;
+            padding: 45px;
+            border-radius: 20px;
+            width: 100%;
+            max-width: 520px;
+            position: relative;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+            animation: slideIn 0.4s ease;
+            border: 2px solid rgba(247, 59, 32, 0.15);
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-50px) scale(0.9);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: #f5f5f5;
+            border: 2px solid rgba(247, 59, 32, 0.2);
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.6rem;
+            color: #F73B20;
+            transition: all 0.3s ease;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .close-btn:hover {
+            background: #F73B20;
+            color: white;
+            border-color: #F73B20;
+            transform: rotate(90deg);
+        }
+
+        .modal-content h2 {
+            color: #1a1a1a;
+            text-align: center;
+            margin-bottom: 35px;
+            font-size: 2rem;
+            font-weight: 800;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-group label {
+            display: block;
+            color: #1a1a1a;
+            font-size: 1.05rem;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        .file-upload {
+            border: 3px dashed rgba(247, 59, 32, 0.3);
+            border-radius: 12px;
+            padding: 40px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: #fafafa;
+        }
+
+        .file-upload:hover {
+            border-color: #F73B20;
+            background: rgba(247, 59, 32, 0.05);
+            transform: translateY(-2px);
+        }
+
+        .file-upload input {
+            display: none;
+        }
+
+        .file-upload-text {
+            color: rgba(26, 26, 26, 0.6);
+            font-size: 1.05rem;
+            font-weight: 600;
+        }
+
+        .crop-container {
+            background: #f5f5f5;
+            border-radius: 12px;
+            overflow: hidden;
+            position: relative;
+            width: 100%;
+            height: 400px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid rgba(247, 59, 32, 0.2);
+            cursor: move;
+        }
+
+        #cropCanvas {
+            max-width: 100%;
+            max-height: 100%;
+            display: block;
+        }
+
+        .crop-controls {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-top: 20px;
+            padding: 15px;
+            background: rgba(247, 59, 32, 0.05);
+            border-radius: 12px;
+        }
+
+        #zoomSlider {
+            flex: 1;
+            height: 6px;
+            border-radius: 3px;
+            background: rgba(247, 59, 32, 0.2);
+            outline: none;
+            -webkit-appearance: none;
+        }
+
+        #zoomSlider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #F73B20;
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(247, 59, 32, 0.3);
+        }
+
+        #zoomSlider::-moz-range-thumb {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #F73B20;
+            cursor: pointer;
+            border: none;
+            box-shadow: 0 2px 8px rgba(247, 59, 32, 0.3);
+        }
+
+        .control-btn {
+            background: white;
+            border: 2px solid rgba(247, 59, 32, 0.2);
+            color: #F73B20;
+            padding: 10px 15px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 1.1rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            font-family: 'Poppins', sans-serif;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .control-btn:hover {
+            background: #F73B20;
+            color: white;
+            border-color: #F73B20;
+            transform: translateY(-2px);
+        }
+
+        .crop-actions {
+            display: flex;
+            gap: 15px;
+            margin-top: 25px;
+        }
+
+        .secondary-btn {
+            flex: 1;
+            padding: 14px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #F73B20;
+            background: white;
+            border: 2px solid #F73B20;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Poppins', sans-serif;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .secondary-btn:hover {
+            background: rgba(247, 59, 32, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .crop-actions .submit-btn {
+            flex: 2;
+            margin-top: 0;
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 16px;
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: white;
+            background: linear-gradient(135deg, #F73B20 0%, #ff5238 100%);
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 6px 20px rgba(247, 59, 32, 0.3);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-top: 10px;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(247, 59, 32, 0.5);
+        }
+
+        .result-popup {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(10px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+        }
+
+        .result-popup.show {
+            display: flex;
+        }
+
+        .result-content {
+            background: white;
+            padding: 50px;
+            border-radius: 30px;
+            text-align: center;
+            max-width: 400px;
+            border: 3px solid rgba(247, 59, 32, 0.3);
+            box-shadow: 0 20px 60px rgba(247, 59, 32, 0.3);
+            animation: popIn 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            font-family: 'Caveat', cursive;
+        }
+
+        @keyframes popIn {
+            from { transform: scale(0.7) rotate(-5deg); opacity: 0; }
+            to { transform: scale(1) rotate(0deg); opacity: 1; }
+        }
+
+        .result-icon {
+            font-size: 5rem;
+            margin-bottom: 20px;
+            animation: bounce 1s ease infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        .result-title {
+            font-size: 2.5rem;
+            color: #F73B20;
+            font-weight: 900;
+            margin-bottom: 15px;
+        }
+
+        .result-message {
+            font-size: 1.4rem;
+            color: rgba(26, 26, 26, 0.7);
+            margin-bottom: 30px;
+        }
+
+        .result-message strong {
+            color: #F73B20;
+            font-size: 1.6rem;
+        }
+
+        .next-btn {
+            background: linear-gradient(135deg, #F73B20, #ff5238);
+            color: white;
+            border: none;
+            padding: 18px 50px;
+            font-size: 1.3rem;
+            font-weight: 700;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 25px rgba(247, 59, 32, 0.3);
+            font-family: 'Caveat', cursive;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .next-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 35px rgba(247, 59, 32, 0.5);
+        }
+
+        @media (max-width: 768px) {
+            .split-container {
+                grid-template-columns: 1fr;
+                grid-template-rows: 1fr 1fr;
+            }
+
+            .competitor-side {
+                min-height: 50vh;
+            }
+
+            .competitor-image {
+                object-position: center center;
+            }
+
+            .vs-badge {
+                width: 60px;
+                height: 60px;
+                font-size: 1.5rem;
+                border: 3px solid #F73B20;
+            }
+
+            .username {
+                font-size: 1.2rem;
+            }
+
+            .user-info-container {
+                padding: 12px 8px 15px;
+            }
+
+            .user-stats {
+                font-size: 0.9rem;
+                gap: 10px;
+            }
+
+            .tab-container {
+                padding: 12px 15px;
+            }
+
+            .tab-nav {
+                gap: 10px;
+                padding: 6px;
+            }
+
+            .tab-btn {
+                padding: 10px 20px;
+                font-size: 1.1rem;
+                gap: 5px;
+            }
+
+            .apply-section {
+                padding: 30px 15px;
+            }
+
+            .vs-container {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+
+            .apply-vs-badge {
+                margin: 0 auto;
+                width: 70px;
+                height: 70px;
+                font-size: 1.8rem;
+            }
+
+            .apply-header h1 {
+                font-size: 2rem;
+            }
+
+            .apply-header p {
+                font-size: 1rem;
+            }
+
+            .apply-header .fire {
+                font-size: 2.5rem;
+            }
+
+            .contestant img {
+                height: 280px;
+                object-position: center center;
+            }
+
+            .contest-frame {
+                padding: 30px 20px;
+            }
+
+            .apply-btn {
+                font-size: 1.2rem;
+                padding: 15px 35px;
+                max-width: 100%;
+            }
+
+            .modal-content {
+                padding: 30px 20px;
+                margin: 10px;
+            }
+
+            .modal-content h2 {
+                font-size: 1.7rem;
+                margin-bottom: 25px;
+            }
+
+            .crop-container {
+                height: 300px;
+            }
+
+            .crop-controls {
+                flex-wrap: wrap;
+                gap: 10px;
+            }
+
+            .control-btn {
+                font-size: 1rem;
+                padding: 8px 12px;
+            }
+
+            .result-content {
+                padding: 40px 30px;
+                max-width: 90%;
+                margin: 20px;
+            }
+
+            .result-icon {
+                font-size: 4rem;
+            }
+
+            .result-title {
+                font-size: 2rem;
+            }
+
+            .result-message {
+                font-size: 1.2rem;
+            }
+
+            .result-message strong {
+                font-size: 1.4rem;
+            }
+
+            .next-btn {
+                padding: 15px 40px;
+                font-size: 1.2rem;
+            }
+
+            .selection-indicator {
+                width: 60px;
+                height: 60px;
+                top: 80px;
+            }
+
+            .selection-indicator i {
+                font-size: 2.5rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .tab-btn {
+                padding: 8px 15px;
+                font-size: 1rem;
+            }
+
+            .apply-header h1 {
+                font-size: 1.7rem;
+            }
+
+          .apply-header .fire {
+                font-size: 2rem;
+            }
+
+            .contestant img {
+                height: 220px;
+                object-position: center 20%;
+            }
+
+            .apply-btn {
+                font-size: 1.1rem;
+                padding: 14px 30px;
+            }
+
+            .crop-container {
+                height: 250px;
+            }
+
+            .selection-indicator {
+                width: 50px;
+                height: 50px;
+                top: 60px;
+            }
+
+            .selection-indicator i {
+                font-size: 2rem;
+            }
+
+            .modal-content h2 {
+                font-size: 1.5rem;
+            }
+
+            .file-upload {
+                padding: 30px 20px;
+            }
+
+            .crop-actions {
+                flex-direction: column;
+            }
+
+            .crop-actions .submit-btn {
+                flex: 1;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="hero-bg">
+        <div class="gradient-orb orb-1"></div>
+        <div class="gradient-orb orb-2"></div>
+    </div>
+    <div class="tab-container">
+    <div class="tab-nav">
+        <button class="tab-btn active" onclick="switchTab('voting')">
+            <i class="bi bi-fire"></i> Vote
+        </button>
+        <button class="tab-btn" onclick="switchTab('apply')">
+            <i class="bi bi-camera-fill"></i> Apply
+        </button>
+    </div>
+</div>
+
+<div class="tab-content active" id="voting">
+    <div class="voting-section">
+        <div class="competition-card" data-card="1">
+            <div class="split-container">
+                <div class="competitor-side" id="comp1-left" onclick="selectCompetitor('left', 1)">
+                    <div class="image-wrapper">
+  <img
+    src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=800&h=1200&fit=crop"
+    class="competitor-image"/>
+</div class="competitor-image">
+                    <div class="competitor-overlay"></div>
+                    <div class="selection-border"></div>
+                    <div class="selection-indicator">
+                        <i class="bi bi-check-lg"></i>
+                    </div>
+                    <div class="user-info-container">
+                        <div class="user-info-content">
+                            <div class="username">Sarah</div>
+                            <div class="user-stats">
+                                <div class="stat">
+                                    <i class="bi bi-star-fill"></i>
+                                    <span>8.5</span>
+                                </div>
+                                <div class="stat">
+                                    <i class="bi bi-fire"></i>
+                                    <span>234 votes</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="competitor-side" id="comp1-right" onclick="selectCompetitor('right', 1)">
+                  <div class="image-wrapper">
+  <img
+   src="https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?w=800&h=1200&fit=crop" 
+                         alt="Competitor" class="competitor-image">
+  />
+</div>
+                    
+                    <div class="competitor-overlay"></div>
+                    <div class="selection-border"></div>
+                    <div class="selection-indicator">
+                        <i class="bi bi-check-lg"></i>
+                    </div>
+                    <div class="user-info-container">
+                        <div class="user-info-content">
+                            <div class="username">Michael</div>
+                            <div class="user-stats">
+                                <div class="stat">
+                                    <i class="bi bi-star-fill"></i>
+                                    <span>8.2</span>
+                                </div>
+                                <div class="stat">
+                                    <i class="bi bi-fire"></i>
+                                    <span>198 votes</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="vs-badge-container">
+                    <div class="vs-badge">VS</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="competition-card" data-card="2">
+            <div class="split-container">
+                <div class="competitor-side" id="comp2-left" onclick="selectCompetitor('left', 2)">
+<div class="image-wrapper">
+  <img
+     src="https://images.unsplash.com/photo-1517841905240-472988babdf9?w=800&h=1200&fit=crop" 
+                         alt="Competitor" class="competitor-image">
+  />
+</div>
+       
+                    <div class="competitor-overlay"></div>
+                    <div class="selection-border"></div>
+                    <div class="selection-indicator">
+                        <i class="bi bi-check-lg"></i>
+                    </div>
+                    <div class="user-info-container">
+                        <div class="user-info-content">
+                            <div class="username">Emma</div>
+                            <div class="user-stats">
+                                <div class="stat">
+                                    <i class="bi bi-star-fill"></i>
+                                    <span>8.7</span>
+                                </div>
+                                <div class="stat">
+                                    <i class="bi bi-fire"></i>
+                                    <span>312 votes</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="competitor-side" id="comp2-right" onclick="selectCompetitor('right', 2)">
+                    <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=800&h=1200&fit=crop" 
+                         alt="Competitor" class="competitor-image">
+                    <div class="competitor-overlay"></div>
+                    <div class="selection-border"></div>
+                    <div class="selection-indicator">
+                        <i class="bi bi-check-lg"></i>
+                    </div>
+                    <div class="user-info-container">
+                        <div class="user-info-content"> 
+                            <div class="username">James</div>
+                            <div class="user-stats">
+                                <div class="stat">
+                                    <i class="bi bi-star-fill"></i>
+                                    <span>8.3</span>
+                                </div>
+                                <div class="stat">
+                                    <i class="bi bi-fire"></i>
+                                    <span>276 votes</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="vs-badge-container">
+                    <div class="vs-badge">VS</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="competition-card" data-card="3">
+            <div class="split-container">
+                <div class="competitor-side" id="comp3-left" onclick="selectCompetitor('left', 3)">
+                    <img src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=800&h=1200&fit=crop" 
+                         alt="Competitor" class="competitor-image">
+                    <div class="competitor-overlay"></div>
+                    <div class="selection-border"></div>
+                    <div class="selection-indicator">
+                        <i class="bi bi-check-lg"></i>
+                    </div>
+                    <div class="user-info-container">
+                        <div class="user-info-content">
+                            <div class="username">Olivia</div>
+                            <div class="user-stats">
+                                <div class="stat">
+                                    <i class="bi bi-star-fill"></i>
+                                    <span>8.9</span>
+                                </div>
+                                <div class="stat">
+                                    <i class="bi bi-fire"></i>
+                                    <span>421 votes</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="competitor-side" id="comp3-right" onclick="selectCompetitor('right', 3)">
+                    <img src="https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=800&h=1200&fit=crop" 
+                         alt="Competitor" class="competitor-image">
+                    <div class="competitor-overlay"></div>
+                    <div class="selection-border"></div>
+                    <div class="selection-indicator">
+                        <i class="bi bi-check-lg"></i>
+                    </div>
+                    <div class="user-info-container">
+                        <div class="user-info-content">
+                            <div class="username">Daniel</div>
+                            <div class="user-stats">
+                                <div class="stat">
+                                    <i class="bi bi-star-fill"></i>
+                                    <span>8.6</span>
+                                </div>
+                                <div class="stat">
+                                    <i class="bi bi-fire"></i>
+                                    <span>356 votes</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="vs-badge-container">
+                    <div class="vs-badge">VS</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="tab-content" id="apply">
+    <div class="apply-section">
+        <div class="apply-container">
+            <div class="apply-header">
+                <h1>Join The Competition <span class="fire">🔥</span></h1>
+                <p>Think you've got what it takes? Apply now!</p>
+            </div>
+
+            <div class="contest-frame">
+                <div class="vs-container">
+                    <div class="contestant">
+                        <div class="contestant-card">
+                            <img src="https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=400&h=600&fit=crop" alt="Winner 1">
+                        </div>
+                    </div>
+
+                    <div class="apply-vs-badge">VS</div>
+
+                    <div class="contestant">
+                        <div class="contestant-card">
+                            <img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=400&h=600&fit=crop" alt="Winner 2">
+                        </div>
+                    </div>
+                </div>
+
+                <button class="apply-btn" onclick="openModal()">
+                    <i class="bi bi-camera-fill"></i> Apply Now
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal" id="applyModal">
+    <div class="modal-content">
+        <div class="close-btn" onclick="closeModal()">×</div>
+        <h2 id="modalTitle">Submit Your Photo</h2>
+       
+
+            <label>Upload Your Best Photo</label>
+            <div class="file-upload" onclick="document.getElementById('photoInput').click()">
+                <input type="file" id="photoInput" accept="image/*" onchange="loadImageForCrop(event)">
+                <div class="file-upload-text">
+                    <i class="bi bi-cloud-upload" style="font-size: 2.5rem; display: block; margin-bottom: 10px; color: #F73B20;"></i>
+                    Click to upload or drag and drop
+                </div>
+            </div>
+        </div>
+
+        <div class="form-group" id="cropStep" style="display: none;">
+            <label>Adjust Your Photo</label>
+            <div class="crop-container">
+                <canvas id="cropCanvas"></canvas>
+            </div>
+            <div class="crop-controls">
+                <button class="control-btn" onclick="adjustZoom(-0.1)">
+                    <i class="bi bi-zoom-out"></i>
+                </button>
+                <input type="range" id="zoomSlider" min="1" max="3" step="0.1" value="1" oninput="setZoom(this.value)">
+                <button class="control-btn" onclick="adjustZoom(0.1)">
+                    <i class="bi bi-zoom-in"></i>
+                </button>
+                <button class="control-btn" onclick="rotateImage()">
+                    <i class="bi bi-arrow-clockwise"></i> Rotate
+                </button>
+            </div>
+            <div class="crop-actions">
+                <button class="secondary-btn" onclick="cancelCrop()">
+                    <i class="bi bi-arrow-left"></i> Back
+                </button>
+                <button class="submit-btn" onclick="submitApplication()">
+                    Submit <i class="bi bi-check-lg"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="result-popup" id="resultPopup">
+    <div class="result-content">
+        <div class="result-icon">🔥</div>
+        <div class="result-title">Nice Choice!</div>
+        <div class="result-message">
+            You voted for <strong id="winnerName"></strong>
+        </div>
+        <button class="next-btn" onclick="nextCompetition()">
+            Next Match <i class="bi bi-arrow-right"></i>
+        </button>
+    </div>
+</div>
+<script>
+    let currentCard = 1;
+    const totalCards = 3;
+    const votes = {};
+
+    let cropCanvas, cropCtx;
+    let uploadedImage = null;
+    let imageScale = 1;
+    let imageRotation = 0;
+    let imageX = 0, imageY = 0;
+    let isDragging = false;
+    let dragStartX, dragStartY;
+
+    function initCropCanvas() {
+        cropCanvas = document.getElementById('cropCanvas');
+        cropCtx = cropCanvas.getContext('2d');
+        
+        cropCanvas.width = 400;
+        cropCanvas.height = 400;
+
+        cropCanvas.addEventListener('mousedown', startDrag);
+        cropCanvas.addEventListener('mousemove', drag);
+        cropCanvas.addEventListener('mouseup', endDrag);
+        cropCanvas.addEventListener('mouseleave', endDrag);
+
+        cropCanvas.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            const touch = e.touches[0];
+            startDrag({ clientX: touch.clientX, clientY: touch.clientY });
+        });
+
+        cropCanvas.addEventListener('touchmove', (e) => {
+            e.preventDefault();
+            const touch = e.touches[0];
+            drag({ clientX: touch.clientX, clientY: touch.clientY });
+        });
+
+        cropCanvas.addEventListener('touchend', endDrag);
+    }
+
+    function startDrag(e) {
+        if (!uploadedImage) return;
+        isDragging = true;
+        const rect = cropCanvas.getBoundingClientRect();
+        dragStartX = e.clientX - rect.left - imageX;
+        dragStartY = e.clientY - rect.top - imageY;
+    }
+
+    function drag(e) {
+        if (!isDragging || !uploadedImage) return;
+        const rect = cropCanvas.getBoundingClientRect();
+        imageX = e.clientX - rect.left - dragStartX;
+        imageY = e.clientY - rect.top - dragStartY;
+        drawImage();
+    }
+
+    function endDrag() {
+        isDragging = false;
+    }
+  
+    function loadImageForCrop(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            const img = new Image();
+            img.onload = function() {
+                uploadedImage = img;
+                imageScale = 1;
+                imageRotation = 0;
+                
+                const size = Math.min(img.width, img.height);
+                const scale = 400 / size;
+                imageScale = scale;
+                
+                imageX = (cropCanvas.width - img.width * scale) / 2;
+                imageY = (cropCanvas.height - img.height * scale) / 2;
+                
+                document.getElementById('uploadStep').style.display = 'none';
+                document.getElementById('cropStep').style.display = 'block';
+                document.getElementById('modalTitle').textContent = 'Crop Your Photo';
+                
+                if (!cropCanvas) initCropCanvas();
+                
+                document.getElementById('zoomSlider').value = 1;
+                drawImage();
+            };
+            img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+    }
+
+    function drawImage() {
+        if (!uploadedImage) return;
+        
+        cropCtx.fillStyle = '#f5f5f5';
+        cropCtx.fillRect(0, 0, cropCanvas.width, cropCanvas.height);
+        
+        cropCtx.save();
+        cropCtx.translate(cropCanvas.width / 2, cropCanvas.height / 2);
+        cropCtx.rotate(imageRotation * Math.PI / 180);
+        cropCtx.scale(imageScale, imageScale);
+        cropCtx.translate(-cropCanvas.width / 2, -cropCanvas.height / 2);
+        cropCtx.drawImage(uploadedImage, imageX, imageY);
+        cropCtx.restore();
+
+        cropCtx.strokeStyle = 'rgba(247, 59, 32, 0.6)';
+        cropCtx.lineWidth = 3;
+        cropCtx.strokeRect(0, 0, cropCanvas.width, cropCanvas.height);
+    }
+
+    function setZoom(value) {
+        if (!uploadedImage) return;
+        const zoomFactor = parseFloat(value);
+        const centerX = cropCanvas.width / 2;
+        const centerY = cropCanvas.height / 2;
+        
+        const relativeX = centerX - imageX;
+        const relativeY = centerY - imageY;
+        
+        const scaleChange = zoomFactor / imageScale;
+        imageScale = zoomFactor;
+        
+        imageX = centerX - relativeX * scaleChange;
+        imageY = centerY - relativeY * scaleChange;
+        
+        drawImage();
+    }
+
+    function adjustZoom(delta) {
+        if (!uploadedImage) return;
+        const slider = document.getElementById('zoomSlider');
+        const newValue = Math.max(1, Math.min(3, parseFloat(slider.value) + delta));
+        slider.value = newValue;
+        setZoom(newValue);
+    }
+
+    function rotateImage() {
+        if (!uploadedImage) return;
+        imageRotation = (imageRotation + 90) % 360;
+        drawImage();
+    }
+
+    function cancelCrop() {
+        document.getElementById('uploadStep').style.display = 'block';
+        document.getElementById('cropStep').style.display = 'none';
+        document.getElementById('modalTitle').textContent = 'Submit Your Photo';
+        document.getElementById('photoInput').value = '';
+        uploadedImage = null;
+    }
+
+    function switchTab(tabName) {
+        document.querySelectorAll('.tab-content').forEach(tab => {
+            tab.classList.remove('active');
+        });
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.classList.remove('active');
+        });
+        
+        document.getElementById(tabName).classList.add('active');
+        event.target.closest('.tab-btn').classList.add('active');
+    }
+
+    function selectCompetitor(side, cardNum) {
+        const leftSide = document.getElementById(`comp${cardNum}-left`);
+        const rightSide = document.getElementById(`comp${cardNum}-right`);
+        
+        leftSide.classList.remove('selected');
+        rightSide.classList.remove('selected');
+        
+        if (side === 'left') {
+            leftSide.classList.add('selected');
+            votes[cardNum] = leftSide.querySelector('.username').textContent;
+        } else {
+            rightSide.classList.add('selected');
+            votes[cardNum] = rightSide.querySelector('.username').textContent;
+        }
+        
+        setTimeout(() => {
+            showResult(votes[cardNum]);
+        }, 500);
+    }
+
+    function showResult(winnerName) {
+        document.getElementById('winnerName').textContent = winnerName;
+        document.getElementById('resultPopup').classList.add('show');
+    }
+
+    function nextCompetition() {
+        document.getElementById('resultPopup').classList.remove('show');
+        
+        if (currentCard < totalCards) {
+            currentCard++;
+            const votingSection = document.querySelector('.voting-section');
+            const nextCard = document.querySelector(`[data-card="${currentCard}"]`);
+            nextCard.scrollIntoView({ behavior: 'smooth' });
+        } else {
+            alert('Thanks for voting! 🎉');
+            currentCard = 1;
+            const votingSection = document.querySelector('.voting-section');
+            votingSection.scrollTo({ top: 0, behavior: 'smooth' });
+            
+            document.querySelectorAll('.competitor-side').forEach(side => {
+                side.classList.remove('selected');
+            });
+        }
+    }
+
+    function openModal() {
+        document.getElementById('applyModal').classList.add('active');
+    }
+
+    function closeModal() {
+        document.getElementById('applyModal').classList.remove('active');
+        document.getElementById('uploadStep').style.display = 'block';
+        document.getElementById('cropStep').style.display = 'none';
+        document.getElementById('modalTitle').textContent = 'Submit Your Photo';
+        document.getElementById('photoInput').value = '';
+        uploadedImage = null;
+    }
+
+    function submitApplication() {
+        if (!uploadedImage) {
+            alert('Please upload a photo first!');
+            return;
+        }
+        
+        const croppedCanvas = document.createElement('canvas');
+        croppedCanvas.width = 400;
+        croppedCanvas.height = 400;
+        const croppedCtx = croppedCanvas.getContext('2d');
+        
+        croppedCtx.fillStyle = '#ffffff';
+        croppedCtx.fillRect(0, 0, 400, 400);
+        
+        croppedCtx.save();
+        croppedCtx.translate(200, 200);
+        croppedCtx.rotate(imageRotation * Math.PI / 180);
+        croppedCtx.scale(imageScale, imageScale);
+        croppedCtx.translate(-200, -200);
+        croppedCtx.drawImage(uploadedImage, imageX, imageY);
+        croppedCtx.restore();
+        
+        alert('Application submitted successfully! 🎉\nWe\'ll review your submission and get back to you soon.');
+        closeModal();
+    }
+
+    document.getElementById('applyModal').addEventListener('click', function(e) {
+        if (e.target === this) {
+            closeModal();
+        }
+    });
+
+    function applyImageBackgrounds() {
+  document.querySelectorAll(".image-wrapper").forEach(wrapper => {
+    const img = wrapper.querySelector("img");
+    if (img && img.src) {
+      wrapper.style.backgroundImage = `url(${img.src})`;
+    }
+  });
+}
+
+window.addEventListener("load", applyImageBackgrounds);
+// </script>
+</body>
+</html>

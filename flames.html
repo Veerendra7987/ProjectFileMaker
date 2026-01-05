@@ -1,0 +1,925 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FLAMES Burning UI With Instructions Popup</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400..700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Caveat', 'system-ui';
+            background: #fafafa;
+            color: #1a1a1a;
+            text-align: center;
+            padding: 20px;
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Background Gradient Orbs */
+        .hero-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            overflow: hidden;
+            pointer-events: none;
+        }
+
+        .gradient-orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(100px);
+            opacity: 0.1;
+            animation: float 20s ease-in-out infinite;
+        }
+
+        .orb-1 {
+            width: 600px;
+            height: 600px;
+            background: radial-gradient(circle, #F73B20, transparent);
+            top: -10%;
+            right: -10%;
+            animation-duration: 25s;
+        }
+
+        .orb-2 {
+            width: 500px;
+            height: 500px;
+            background: radial-gradient(circle, #ff5238, transparent);
+            bottom: -15%;
+            left: -10%;
+            animation-duration: 20s;
+            animation-delay: 2s;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            33% { transform: translate(50px, -80px) scale(1.1); }
+            66% { transform: translate(-50px, 50px) scale(0.9); }
+        }
+
+        /* Main Container */
+        .main-container {
+            position: relative;
+            z-index: 1;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(247, 59, 32, 0.15);
+            box-shadow: 0 20px 60px rgba(247, 59, 32, 0.15);
+            max-width: 800px;
+            margin: 0 auto;
+            padding: clamp(1.5rem, 4vw, 3rem);
+            border-radius: 20px;
+            animation: slideIn 0.6s ease-out;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateY(-50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .game-badge {
+            display: inline-block;
+            background: rgba(247, 59, 32, 0.15);
+            border: 1px solid rgba(247, 59, 32, 0.3);
+            color: #F73B20;
+            padding: 0.4rem 1.2rem;
+            border-radius: 50px;
+            font-size: clamp(0.75rem, 2vw, 0.85rem);
+            font-weight: 600;
+            margin-bottom: 1rem;
+        }
+
+        /* Instructions Button Container */
+        .header-container {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            z-index: 10;
+        }
+
+        .instructions-btn {
+            background: rgba(247, 59, 32, 0.1);
+            color: #F73B20;
+            border: 2px solid rgba(247, 59, 32, 0.3);
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            font-size: clamp(12px, 2vw, 14px);
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Caveat', 'system-ui';
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            white-space: nowrap;
+        }
+
+        .instructions-btn:hover {
+            background: rgba(247, 59, 32, 0.2);
+            border-color: #F73B20;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(247, 59, 32, 0.3);
+        }
+
+        h1 {
+            font-size: clamp(1.8rem, 6vw, 3.5rem);
+            font-weight: 700;
+            color: #1a1a1a;
+            margin-bottom: 0.5rem;
+            margin-top: 2rem;
+        }
+
+        .orange-text {
+            color: #F73B20;
+        }
+
+        .game-subtitle {
+            color: rgba(26, 26, 26, 0.65);
+            margin-bottom: 2rem;
+            font-size: clamp(0.95rem, 2.5vw, 1.1rem);
+        }
+        .name-box {
+            font-size: clamp(20px, 4vw, 30px);
+            margin-bottom: 200px;
+            min-height: 600px;
+
+        }
+
+        .name-box h2 {
+            color: #1a1a1a;
+            font-size: clamp(18px, 3vw, 24px);
+            margin: 30px 0 10px 0;
+            font-weight: 600;
+            z-index: 200px;
+          margin-bottom: 20px;
+          }
+
+        .char {
+            position: relative;
+            display: inline-block;
+            padding: clamp(6px, 1.5vw, 8px) clamp(8px, 2vw, 12px);
+            margin: 3px;
+            background: rgba(247, 59, 32, 0.1);
+            border: 2px solid rgba(247, 59, 32, 0.3);
+            color: #F73B20;
+            border-radius: 10px;
+            font-weight: 700;
+            font-size: clamp(18px, 3vw, 24px);
+            transition: all 0.6s ease;
+        }
+
+        @keyframes charBombRight {
+            0% {
+                transform: translateX(300px) scale(0) rotate(180deg);
+                opacity: 0;
+            }
+            60% {
+                transform: translateX(0) scale(1.3) rotate(0);
+            }
+            100% {
+                transform: translateX(0) scale(1) rotate(0);
+                opacity: 1;
+            }
+        }
+
+        @keyframes charBombLeft {
+            0% {
+                transform: translateX(-300px) scale(0) rotate(-180deg);
+                opacity: 0;
+            }
+            60% {
+                transform: translateX(0) scale(1.3) rotate(0);
+            }
+            100% {
+                transform: translateX(0) scale(1) rotate(0);
+                opacity: 1;
+            }
+        }
+
+        .burn::before {
+            content: "🔥";
+            position: absolute;
+            bottom: -30px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: clamp(20px, 4vw, 30px);
+            animation: flicker 0.3s infinite alternate;
+        }
+
+        @keyframes flicker {
+            0%{ transform: translateX(-50%) scale(1) rotate(-5deg);}
+            100%{ transform: translateX(-50%) scale(1.2) rotate(5deg);}
+        }
+
+        .burn {
+            animation: burnDown 2.0s forwards;
+            background: linear-gradient(180deg,#ff9500,#ff4d4d,#8b0000)!important;
+            color:white;
+            filter: drop-shadow(0 0 12px #ff6600);
+            border:2px solid #ff6600;
+        }
+
+        @keyframes burnDown {
+            0%{opacity:1;}
+            100%{transform: translateY(50px) scale(.1);opacity:0;}
+        }
+
+        .result-box {
+            margin-top: 20px;
+            padding: clamp(1.5rem, 4vw, 2.5rem);
+            font-size: clamp(20px, 4vw, 28px);
+            font-weight: 700;
+            color: white;
+            background: linear-gradient(135deg, #F73B20 0%, #ff5238 100%);
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(247, 59, 32, 0.4);
+            animation: resultPop 0.6s ease-out;
+        }
+        @keyframes resultPop {
+            0% { transform: scale(0) rotate(-10deg); opacity: 0; }
+            60% { transform: scale(1.1) rotate(5deg); }
+            100% { transform: scale(1) rotate(0); opacity: 1; }
+        }
+        form input, button {
+            padding: clamp(0.7rem, 2vw, 0.9rem) clamp(1rem, 2.5vw, 1.2rem);
+            font-size: clamp(16px, 2.5vw, 18px);
+            margin-top: 15px;
+            border-radius: 12px;
+            transition: all 0.3s ease;
+            font-family: 'Caveat', 'system-ui';
+        }
+
+        form input {
+            width: 100%;
+            max-width: 400px;
+            border: 2px solid rgba(247, 59, 32, 0.2);
+            background: #ffffff;
+            outline: none;
+        }
+
+        form input[name="name1"] {
+            animation: inputBombRight 0.8s ease-out;
+        }
+
+        form input[name="name2"] {
+            animation: inputBombLeft 0.8s ease-out;
+        }
+
+        @keyframes inputBombRight {
+            0% {
+                transform: translateX(300px) scale(0.5) rotate(20deg);
+                opacity: 0;
+            }
+            60% {
+                transform: translateX(0) scale(1.1) rotate(-5deg);
+            }
+            100% {
+                transform: translateX(0) scale(1) rotate(0);
+                opacity: 1;
+            }
+        }
+
+        @keyframes inputBombLeft {
+            0% {
+                transform: translateX(-300px) scale(0.5) rotate(-20deg);
+                opacity: 0;
+            }
+            60% {
+                transform: translateX(0) scale(1.1) rotate(5deg);
+            }
+            100% {
+                transform: translateX(0) scale(1) rotate(0);
+                opacity: 1;
+            }
+        }
+
+        form input:focus {
+            border-color: #F73B20;
+            box-shadow: 0 0 0 0.2rem rgba(247, 59, 32, 0.15);
+        }
+
+        button {
+            width: 100%;
+            max-width: 400px;
+            background: #F73B20;
+            color:white;
+            border:none;
+            cursor:pointer;
+            font-weight:700;
+            font-size: clamp(16px, 2.5vw, 1.1rem);
+            box-shadow: 0 4px 20px rgba(247, 59, 32, 0.3);
+        }
+
+        button:hover {
+            background: #ff5238;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 30px rgba(247, 59, 32, 0.5);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .popup-backdrop{
+            position:fixed;
+            inset:0;
+            background:rgba(0,0,0,.7);
+            display:none;
+            align-items:center;
+            justify-content:center;
+            z-index:1000;
+            animation: fadeIn 0.3s ease;
+            padding: 20px;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .popup{
+            background:white;
+            width:90%;
+            max-width:600px;
+            padding: clamp(20px, 4vw, 30px);
+            border-radius:20px;
+            box-shadow:0 20px 60px rgba(0,0,0,.4);
+            animation: popupSlide 0.4s ease-out;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        @keyframes popupSlide {
+            from { transform: translateY(-100px) scale(0.8); opacity: 0; }
+            to { transform: translateY(0) scale(1); opacity: 1; }
+        }
+
+        .popup h2{
+            margin-top:0;
+            color: #F73B20;
+            font-size: clamp(22px, 4vw, 28px);
+            margin-bottom: 25px;
+            /* z-index: 9999; */
+        }
+
+        .popup p, .popup ol, .popup ul {
+            text-align:left;
+            font-size: clamp(14px, 2.5vw, 16px);
+            line-height: 1.6;
+            color: #333;
+        }
+
+        .popup ol, .popup ul {
+            padding-left: 20px;
+        }
+
+        .popup li {
+            margin-bottom: 10px;
+        }
+
+        .close-btn{
+            margin-top:20px;
+            padding: clamp(10px, 2vw, 12px) clamp(16px, 3vw, 20px);
+            background: #F73B20;
+            color:white;
+            border:none;
+            border-radius:12px;
+            cursor:pointer;
+            font-size: clamp(16px, 2.5vw, 18px);
+            font-weight: bold;
+            width: 100%;
+            transition: all 0.3s ease;
+        }
+
+        .close-btn:hover {
+            background: #ff5238;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(247, 59, 32, 0.5);
+        }
+
+        /* Loader */
+        #loaderBox{
+            display:none;
+            font-size: clamp(24px, 4vw, 32px);
+            font-weight:bold;
+            margin-top:25px;
+        }
+
+        #loaderBox .hot-text {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: clamp(6px, 2vw, 10px);
+        }
+
+        .flame-letter {
+            display: inline-block;
+            background: linear-gradient(90deg, #F73B20, #ff5238, #F73B20);
+            background-size: 200% 100%;
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: letterZoom 1.2s ease-in-out infinite;
+            font-weight: 900;
+            font-size: clamp(24px, 5vw, 40px);
+        }
+
+        .flame-letter:nth-child(2) { animation-delay: 0.15s; }
+        .flame-letter:nth-child(3) { animation-delay: 0.3s; }
+        .flame-letter:nth-child(4) { animation-delay: 0.45s; }
+        .flame-letter:nth-child(5) { animation-delay: 0.6s; }
+        .flame-letter:nth-child(6) { animation-delay: 0.75s; }
+        .flame-letter:nth-child(7) { animation-delay: 0.9s; }
+
+        @keyframes letterZoom {
+            0%, 100% {
+                transform: scale(1);
+                opacity: 0.6;
+            }
+            50% {
+                transform: scale(1.8);
+                opacity: 1;
+                filter: drop-shadow(0 0 10px rgba(247, 59, 32, 0.8));
+            }
+        }
+
+        #analyzingBox {
+            display:none;
+            font-size: clamp(18px, 3vw, 24px);
+            color:#F73B20;
+            margin-top:10px;
+            font-weight:bold;
+        }
+        .hearts-loader {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        .hearts-loader span {
+            font-size: clamp(24px, 4vw, 30px);
+            animation: heartBeat 1.2s ease-in-out infinite;
+        }
+        .hearts-loader span:nth-child(2) { animation-delay: 0.2s; }
+        .hearts-loader span:nth-child(3) { animation-delay: 0.4s; }
+
+        @keyframes heartBeat {
+            0%, 100% { transform: scale(1); opacity: 0.5; }
+            50% { transform: scale(1.5); opacity: 1; }
+        }
+
+        /* FLAMES Legend */
+        .flames-legend {
+            margin-top: 1.5rem;
+            padding: clamp(1rem, 3vw, 1.5rem);
+            background: rgba(247, 59, 32, 0.03);
+            border-radius: 12px;
+            border: 1px solid rgba(247, 59, 32, 0.1);
+        }
+
+        .legend-title {
+            font-weight: 700;
+            color: #F73B20;
+            margin-bottom: 1rem;
+            text-align: center;
+            font-size: clamp(0.95rem, 2.5vw, 1.1rem);
+        }
+
+        .legend-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: clamp(0.5rem, 2vw, 0.8rem);
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: clamp(0.85rem, 2vw, 0.95rem);
+            color: rgba(26, 26, 26, 0.7);
+        }
+
+        .legend-item strong {
+            color: #F73B20;
+            font-size: clamp(0.95rem, 2.5vw, 1.1rem);
+            min-width: 20px;
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 15px 10px;
+            }
+
+            .main-container {
+                border-radius: 15px;
+                padding: 1.5rem 1rem;
+            }
+
+            .header-container {
+                top: 0.5rem;
+                right: 0.5rem;
+            }
+
+            .instructions-btn {
+                padding: 0.4rem 0.8rem;
+                font-size: 12px;
+                gap: 4px;
+            }
+
+            h1 {
+                margin-top: 1.5rem;
+            }
+
+            .char {
+                margin: 2px;
+            }
+
+            .legend-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .flame-letter {
+                font-size: clamp(20px, 4vw, 28px);
+            }
+
+            #loaderBox .hot-text {
+                gap: clamp(4px, 1.5vw, 8px);
+            }
+        }
+
+        @media (max-width: 480px) {
+            .main-container {
+                padding: 1.5rem 0.8rem;
+            }
+
+            .game-badge {
+                padding: 0.3rem 1rem;
+            }
+
+            .legend-grid {
+                grid-template-columns: 1fr;
+            }
+
+            form input, button {
+                max-width: 100%;
+            }
+
+            .flame-letter {
+                font-size: clamp(18px, 4vw, 24px);
+            }
+
+            #loaderBox .hot-text {
+                gap: 3px;
+            }
+        }
+
+        /* Touch device optimizations */
+        @media (hover: none) and (pointer: coarse) {
+            .instructions-btn:hover {
+                transform: none;
+            }
+
+            button:hover {
+                transform: none;
+            }
+
+            .instructions-btn:active {
+                background: rgba(247, 59, 32, 0.3);
+            }
+
+            button:active {
+                background: #e63520;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="hero-bg">
+    <div class="gradient-orb orb-1"></div>
+    <div class="gradient-orb orb-2"></div>
+</div>
+
+<div class="main-container">
+
+    <div id="popupBackdrop" class="popup-backdrop">
+        <div class="popup">
+            <h2>💕 FLAMES Instructions</h2>
+            <p>
+                The "FLAMES" instruction refers to a popular paper-and-pencil game used to predict the relationship between two people.
+                The acronym stands for <strong>Friends, Lovers, Affectionate, Marriage, Enemies, and Siblings</strong>.
+            </p>
+            <p>Here are the step-by-step instructions for the game:</p>
+            <ol>
+                <li>
+                    <strong>Write down the names:</strong> Write your name and the name of your crush (or another person) on a piece of paper.
+                </li>
+                <li>
+                    <strong>Cross out common letters:</strong> Go through both names and cross out every instance of letters that appear in both names.
+                </li>
+                <li>
+                    <strong>Count remaining letters:</strong> Count the total number of letters that are left uncrossed in both names combined.
+                </li>
+                <li>
+                    <strong>Write "FLAMES":</strong> Write out the acronym FLAMES on the paper.
+                </li>
+                <li>
+                    <strong>Count and eliminate letters:</strong> Starting with 'F', count through the letters of "FLAMES" up to the total number of remaining letters from the names.
+                </li>
+                <li>
+                    <strong>Continue until only one letter remains:</strong> The final letter determines the predicted relationship outcome:
+                    <ul>
+                        <li>F: Friends</li>
+                        <li>L: Lovers</li>
+                        <li>A: Affectionate</li>
+                        <li>M: Marriage</li>
+                        <li>E: Enemies</li>
+                        <li>S: Siblings</li>
+                    </ul>
+                </li>
+            </ol>
+            <button class="close-btn" id="closePopup">Got It! ❤️</button>
+        </div>
+    </div>
+
+    <div class="header-container">
+        <button type="button" class="instructions-btn" id="showInstructionsBtn">
+            📖 How to Play
+        </button>
+    </div>
+
+    <div class="game-badge">💕 Find Your Destiny</div>
+
+    <h1><span class="orange-text">🔥 FLAMES</span></h1>
+    <p class="game-subtitle">Discover your relationship destiny!</p>
+
+    <form id="flameForm" th:action="@{/GetFlameResult}" method="post">
+        <input type="text"  name="name1" th:value="${user1}" placeholder="Your Name">
+        <input type="text" name="name2" th:value="${user2}" placeholder="Crush Name">
+        <button type="submit">Calculate FLAMES ✨</button>
+    </form>
+    <div class="name-box">
+        <h2 th:text="'You: ' + ${user1}">You: </h2>
+        <div id="name1Box"></div>
+
+        <h2 th:text="'Crush: ' + ${user2}">Crush: </h2>
+        <div id="name2Box"></div>
+    </div>
+<!--    <div class="result-box" th:if="${name3 != null}">-->
+<!--        ❤️ Result: <span th:text="${name3}"></span>-->
+<!--    </div>-->
+
+    <div class="result-box" th:if="${resultText != null}">
+        ❤️ Result: <span th:text="${resultText}"></span>
+    </div>
+
+<!--    <div class="result-box" th:if="${firstLetter != null}">-->
+<!--        🔥 Comman Word : <span th:text="${firstLetter}"></span>-->
+<!--    </div>-->
+    <div class="result-box" id="commonBox" th:if="${firstLetter != null}">
+        🔥 Comman Word : <span th:text="${firstLetter}"></span>
+    </div>
+    <div id="emptyNamePopup" class="popup-backdrop" style="display:none;">
+        <div class="popup">
+            <h2>⚠️ Missing Names!</h2>
+            <p>Please enter both names to calculate FLAMES ❤️</p>
+            <button class="close-btn" id="closeEmptyPopup">OK 💖</button>
+        </div>
+    </div>
+
+    <div id="loaderBox">
+        <div class="hot-text">
+            🔥
+            <span class="flame-letter">F</span>
+            <span class="flame-letter">L</span>
+            <span class="flame-letter">A</span>
+            <span class="flame-letter">M</span>
+            <span class="flame-letter">E</span>
+            <span class="flame-letter">S</span>
+            ❤️
+        </div>
+        <div class="hearts-loader">
+            <span>❤️</span>
+            <span>💕</span>
+            <span>💖</span>
+        </div>
+    </div>
+    <div id="analyzingBox">Analyzing...</div>
+    <div class="flames-legend">
+        <div class="legend-title">What does FLAMES mean?</div>
+        <div class="legend-grid">
+            <div class="legend-item"><strong>F</strong> - Friends</div>
+            <div class="legend-item"><strong>L</strong> - Lovers</div>
+            <div class="legend-item"><strong>A</strong> - Affection</div>
+            <div class="legend-item"><strong>M</strong> - Marriage</div>
+            <div class="legend-item"><strong>E</strong> - Enemies</div>
+            <div class="legend-item"><strong>S</strong> - Siblings</div>
+        </div>
+    </div>
+</div>
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+
+        /* ---------------- POPUP LOGIC ---------------- */
+        const popup = document.getElementById("popupBackdrop");
+        const closePopup = document.getElementById("closePopup");
+        const showInstructionsBtn = document.getElementById("showInstructionsBtn");
+
+        popup.style.display = "none";
+
+        showInstructionsBtn.addEventListener("click", () => {
+            popup.style.display = "flex";
+        });
+
+        closePopup.addEventListener("click", () => {
+            popup.style.display = "none";
+        });
+
+        popup.addEventListener("click", (e) => {
+            if (e.target === popup) {
+                popup.style.display = "none";
+            }
+        });
+
+        /* ---------------- SAFE THYMELEAF HANDLING ---------------- */
+        let name1 = "[[${user1}]]";
+        let name2 = "[[${user2}]]";
+
+        if (name1 === "null" || name1 === "undefined") name1 = "";
+        if (name2 === "null" || name2 === "undefined") name2 = "";
+
+        // Set input values and render with animation on page load
+        setTimeout(() => {
+            if (name1) {
+                inputName1.value = name1;
+                renderChars(name1, box1, 'charBombRight');
+                h2Name1.innerText = 'You: ' + name1;
+            }
+        }, 100);
+
+        setTimeout(() => {
+            if (name2) {
+                inputName2.value = name2;
+                renderChars(name2, box2, 'charBombLeft');
+                h2Name2.innerText = 'Crush: ' + name2;
+            }
+        }, 300);
+
+        /* ---------------- FLAME ELEMENTS ---------------- */
+        const box1 = document.getElementById("name1Box");
+        const box2 = document.getElementById("name2Box");
+        const loaderBox = document.getElementById("loaderBox");
+        const form = document.getElementById("flameForm");
+        const inputName1 = form.querySelector('input[name="name1"]');
+        const inputName2 = form.querySelector('input[name="name2"]');
+
+        const h2Name1 = document.querySelector('.name-box h2:nth-of-type(1)');
+        const h2Name2 = document.querySelector('.name-box h2:nth-of-type(2)');
+
+        /* ---------------- INPUT VALIDATION (ONLY ALPHABETS) ---------------- */
+        function allowOnlyAlphabets(input) {
+
+            input.addEventListener("keypress", function (e) {
+                const char = String.fromCharCode(e.which);
+                if (!/^[a-zA-Z]$/.test(char)) {
+                    e.preventDefault();
+                }
+            });
+
+            input.addEventListener("input", function () {
+                input.value = input.value.replace(/[^a-zA-Z]/g, "");
+            });
+        }
+        allowOnlyAlphabets(inputName1);
+        allowOnlyAlphabets(inputName2);
+
+        /* ---------------- RENDER CHARACTERS ---------------- */
+        function renderChars(name, container, animationType) {
+            container.innerHTML = "";
+            [...name].forEach((ch, idx) => {
+                let span = document.createElement("span");
+                span.className = "char";
+                span.innerText = ch;
+                span.style.animation = `${animationType} 0.6s ease-out backwards`;
+                span.style.animationDelay = (idx * 0.1) + 's';
+                container.appendChild(span);
+            });
+        }
+
+        /* ---------------- LIVE INPUT UPDATE ---------------- */
+        inputName1.addEventListener('input', () => {
+            renderChars(inputName1.value, box1, 'charBombRight');
+            h2Name1.innerText = 'You: ' + inputName1.value;
+        });
+        inputName2.addEventListener('input', () => {
+            renderChars(inputName2.value, box2, 'charBombLeft');
+            h2Name2.innerText = 'Crush: ' + inputName2.value;
+        });
+
+        /* ---------------- MATCH BURN ANIMATION ---------------- */
+        function burnMatching(callback) {
+            const chars1 = [...box1.children];
+            const chars2 = [...box2.children];
+            let delay = 350;
+
+            for (let c1 of chars1) {
+                for (let c2 of chars2) {
+                    if (
+                        c1.innerText.toLowerCase() === c2.innerText.toLowerCase() &&
+                        !c1.classList.contains("burn") &&
+                        !c2.classList.contains("burn")
+                    ) {
+                        setTimeout(() => c1.classList.add("burn"), delay);
+                        setTimeout(() => c2.classList.add("burn"), delay);
+                        delay += 350;
+                        break;
+                    }
+                }
+            }
+            setTimeout(callback, delay + 350);
+        }
+
+        /* ---------------- RESET PREVIOUS STATE ---------------- */
+        function resetPreviousState() {
+            loaderBox.style.display = "none";
+            box1.innerHTML = "";
+            box2.innerHTML = "";
+            const resultBox = document.querySelector(".result-box");
+            if (resultBox) resultBox.style.display = "none";
+        }
+/* ---------------- FORM SUBMIT OR Comman Word KE liye wapis na Aye ---------------- */
+form.addEventListener("submit", function (event) {
+    event.preventDefault();
+
+    // Comman Word ke liye wapis nhi aye
+    document.querySelectorAll(".result-box").forEach(rb => {
+        rb.style.display = "none";
+    });
+
+    const name1Val = inputName1.value.trim();
+    const name2Val = inputName2.value.trim();
+    if (name1Val === "" || name2Val === "") {
+        document.getElementById("emptyNamePopup").style.display = "flex";
+        return;
+    }
+    resetPreviousState();
+    renderChars(name1Val, box1, 'charBombRight');
+    renderChars(name2Val, box2, 'charBombLeft');
+    burnMatching(() => {
+        loaderBox.style.display = "block";
+        setTimeout(() => {
+            form.submit();
+        }, 5000);
+    });
+});
+
+/* ---------------- EMPTY NAME POPUP ALert hatagaye ---------------- */
+const emptyPopup = document.getElementById("emptyNamePopup");
+const closeEmptyPopup = document.getElementById("closeEmptyPopup");
+
+closeEmptyPopup.addEventListener("click", () => {
+    emptyPopup.style.display = "none";
+});
+
+emptyPopup.addEventListener("click", (e) => {
+    if (e.target === emptyPopup) {
+        emptyPopup.style.display = "none";
+    }
+});
+
+
+<!--        /* &#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45; FORM SUBMIT &#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45;&#45; */-->
+<!--        form.addEventListener("submit", function (event) {-->
+<!--            event.preventDefault();-->
+<!--           -->
+<!--            const name1Val = inputName1.value.trim();-->
+<!--            const name2Val = inputName2.value.trim();-->
+<!--            if (name1Val === "" || name2Val === "") {-->
+<!--                alert("Please enter both names ❤️");-->
+<!--                return;-->
+<!--            }-->
+<!--            resetPreviousState();-->
+<!--            renderChars(name1Val, box1, 'charBombRight');-->
+<!--            renderChars(name2Val, box2, 'charBombLeft');-->
+
+<!--            burnMatching(() => {-->
+<!--                loaderBox.style.display = "block";-->
+<!--                setTimeout(() => {-->
+<!--                    form.submit();-->
+<!--                }, 5000);-->
+<!--            });-->
+<!--        });-->
+
+    });
+</script>
+</body>
+</html>

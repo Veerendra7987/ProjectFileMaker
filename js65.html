@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>JavaScript Events</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+    }
+    hr {
+      margin: 20px 0;
+    }
+  </style>
+</head>
+<body>
+
+<!-- Focus Event Example -->
+<h2>Focus Event</h2>
+<script>
+  function f1(x) {
+    x.style.background = "yellow";
+  }
+</script>
+<label>Enter User Name:</label>
+<input type="text" onfocus="f1(this)" id="t1" name="t1">
+<p>When the input field gets focus, a function is triggered which changes the background color.</p>
+
+<label>Enter Password:</label>
+<input type="text" onfocus="f1(this)" id="t2" name="t2">
+
+<hr>
+
+<!-- Blur Event Example -->
+<h2>Blur Event</h2>
+<script>
+  function f2() {
+    var x = document.getElementById("t3");
+    x.value = x.value.toUpperCase();
+  }
+</script>
+<label>Enter User Name:</label>
+<input type="text" id="t3" onblur="f2()">
+<p>When you leave the input field, the text is transformed to uppercase.</p>
+
+<hr>
+
+<!-- Change Event Example -->
+<h2>Change Event</h2>
+<script>
+  function f3() {
+    var prefer = document.getElementById("muzic").value;
+    alert("You prefer " + prefer);
+  }
+</script>
+<form id="frm1" name="frm1">
+  <label>Choose which type of music you prefer:</label><br>
+  <select id="muzic" onchange="f3()">
+    <option value="Bollywood">Bollywood Hindi Films</option>
+    <option value="Western">Western Classical</option>
+    <option value="Hindustani">Hindustani Classical</option>
+    <option value="Tollywood">Tamil Film</option>
+    <option value="Punjabi_Pop_Music">Punjabi Pop</option>
+    <option value="Pop_Hindi">Hindi Pop</option>
+  </select>
+</form>
+
+<hr>
+
+<!-- Select Event Example -->
+<h2>Select Event</h2>
+<script>
+  function f4() {
+    document.getElementById("p1").innerHTML = "You have selected Your Name";
+  }
+</script>
+<label>Enter Your Name:</label>
+<input type="text" value="" onselect="f4()">
+<p id="p1"></p>
+
+<hr>
+
+<!-- Submit Event Example -->
+<h2>Submit Event</h2>
+<script>
+  function f5() {
+    var uname = document.getElementById("u_nm").value;
+    alert("Hello " + uname + "! Welcome to ABC Website");
+    return false; // prevent form from actually submitting
+  }
+</script>
+<form onsubmit="return f5()" id="frm2" name="frm2">
+  <label>Enter User Name:</label>
+  <input id="u_nm" type="text" size="20">
+  <input type="submit" value="OK">
+</form>
+<hr>
+
+<!-- Key Down Event -->
+<h2>Key Down Event</h2>
+<script>
+  function f6() {
+    alert("You pressed a key inside the input field");
+  }
+</script>
+<p>Press any key in the input field below:</p>
+<input type="text" onkeydown="f6()">
+
+<hr>
+
+<!-- Mouse Over and Mouse Out -->
+<h2>Mouse Events</h2>
+<script>
+  function f7_over() {
+    alert("Mouse Over");
+  }
+  function f7_out() {
+    alert("Mouse Out");
+  }
+</script>
+<p>Bring your mouse inside the division to see the result:</p>
+<div onmouseover="f7_over()" onmouseout="f7_out()" style="padding:10px; border:1px solid black;">
+  <h3>This is inside the division</h3>
+</div>
+
+<hr>
+
+<!-- Key Up + Dynamic Background Color -->
+<h2>Key Up Event (Dynamic Background)</h2>
+<script>
+  let a = 0, b = 0, c = 0;
+  function f8_bgclr() {
+    var x = document.getElementById('bg');
+    x.style.backgroundColor = 'rgb(' + a + ',' + b + ',' + c + ')';
+    a += 1;
+    b += a + 1;
+    c += b + 1;
+    if (a > 255) a = 0;
+    if (b > 255) b = a;
+    if (c > 255) c = b;
+  }
+</script>
+<input type="text" id="bg" onkeyup="f8_bgclr()" placeholder="Write something..." style="color:#fff; padding:5px;">
+
+<hr>
+
+<!-- Mouseover to Hide -->
+<h2>Mouseover to Hide</h2>
+<script>
+  function f9() {
+    document.getElementById('hover_me').style.display = 'none';
+  }
+</script>
+<div id="hover_me" onmouseover="f9()" style="background-color:green; height:200px; width:200px;">
+</div>
+
+</body>
+</html>

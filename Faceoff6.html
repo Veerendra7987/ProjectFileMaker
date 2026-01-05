@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Image Contest - HotOrNot</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: #cbc3c3;
+            color: #333;
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .header h1 {
+            font-size: 3rem;
+            font-weight: 900;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .header .fire {
+            color: #ff0000;
+            font-size: 3.5rem;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            color: #666;
+        }
+
+        .contest-frame {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+        }
+
+        .vs-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0;
+            align-items: center;
+            margin-bottom: 30px;
+            position: relative;
+        }
+
+        .contestant {
+            position: relative;
+            transition: transform 0.3s ease;
+            cursor: pointer;
+        }
+
+        .contestant:hover {
+            transform: scale(1.05);
+        }
+
+        .contestant-card {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 0;
+            overflow: hidden;
+            box-shadow: 0 4px 25px rgba(255, 255, 255, 0.2);
+        }
+
+        .contestant img {
+            width: 100%;
+            height: 250px;
+            object-fit: cover;
+            display: block;
+        }
+
+        .contestant-info {
+            padding: 15px;
+            text-align: center;
+            background: rgba(0, 0, 0, 0.5);
+        }
+
+        .contestant-info h3 {
+            font-size: 1.3rem;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #fff;
+        }
+
+        .contestant-info p {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 0.9rem;
+        }
+
+        .vs-badge {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 70px;
+            height: 70px;
+            background: #ff0000;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            font-weight: 900;
+            color: #fff;
+            box-shadow: 0 0 30px rgba(255, 0, 0, 0.8), 0 0 60px rgba(255, 0, 0, 0.5);
+            animation: pulse 2s infinite;
+            z-index: 10;
+            border: 4px solid #fff;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+                box-shadow: 0 0 30px rgba(255, 0, 0, 0.6);
+            }
+            50% {
+                transform: scale(1.1);
+                box-shadow: 0 0 40px rgba(255, 0, 0, 0.8);
+            }
+        }
+
+        .vote-btn {
+            display: block;
+            width: 100%;
+            padding: 12px;
+            margin-top: 10px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #fff;
+            background: #ff0000;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: 0.3s;
+            box-shadow: 0 4px 15px rgba(255, 0, 0, 0.4);
+        }
+
+        .vote-btn:hover {
+            background: #e60000;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(255, 0, 0, 0.6);
+        }
+
+        .vote-btn:disabled {
+            background: #999;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+            font-size: 1.2rem;
+        }
+
+        .error {
+            text-align: center;
+            padding: 40px;
+            color: #ff0000;
+            font-size: 1.2rem;
+        }
+
+        @media (max-width: 768px) {
+            .vs-container {
+                grid-template-columns: 1fr;
+                gap: 0;
+            }
+
+            .vs-badge {
+                width: 60px;
+                height: 60px;
+                font-size: 1.5rem;
+            }
+
+            .header h1 {
+                font-size: 2rem;
+            }
+
+            .header .fire {
+                font-size: 2.5rem;
+            }
+
+            .contestant img {
+                height: 200px;
+            }
+        }
+
+        @media (min-width: 769px) {
+            .contestant img {
+                height: 350px;
+            }
+
+            .vs-badge {
+                width: 90px;
+                height: 90px;
+                font-size: 2.2rem;
+            }
+        }
+
+        @media (min-width: 1024px) {
+            .contestant img {
+                height: 400px;
+            }
+
+            .vs-badge {
+                width: 100px;
+                height: 100px;
+                font-size: 2.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1><span class="fire">🔥</span> Image Contest <span class="fire">🔥</span></h1>
+            <p>Vote for your favorite photo!</p>
+        </div>
+
+        <!-- Contest Frame -->
+        <div class="contest-frame" id="contestFrame">
+            <div class="loading">Loading contestants...</div>
+        </div>
+    </div>
+
+    <script>
+        // ==========================================
+        // DATABASE CONNECTION - REPLACE WITH YOUR API
+        // ==========================================
+        
+        async function fetchContestants() {
+            // REPLACE THIS WITH YOUR ACTUAL DATABASE API CALL
+            // Example: const response = await fetch('YOUR_API_ENDPOINT/contestants');
+            // const data = await response.json();
+            
+            // DEMO DATA - Replace with your database response
+            return new Promise((resolve) => {
+                setTimeout(() => {
+                    resolve({
+                        success: true,
+                        contestants: [
+                            {
+                                id: 1,
+                                name: "Sarah M.",
+                                imageUrl: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=400&h=400&fit=crop",
+                                votes: 1234
+                            },
+                            {
+                                id: 2,
+                                name: "John D.",
+                                imageUrl: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400&h=400&fit=crop",
+                                votes: 987
+                            }
+                        ]
+                    });
+                }, 1000);
+            });
+        }
+
+        async function submitVote(contestantId) {
+            // REPLACE THIS WITH YOUR ACTUAL VOTE SUBMISSION API
+            // Example: await fetch('YOUR_API_ENDPOINT/vote', {
+            //     method: 'POST',
+            //     body: JSON.stringify({ contestantId })
+            // });
+            
+            console.log('Vote submitted for contestant:', contestantId);
+            return { success: true };
+        }
+
+        // ==========================================
+        // UI RENDERING
+        // ==========================================
+        
+        let hasVoted = false;
+
+        function renderContestants(contestants) {
+            const frame = document.getElementById('contestFrame');
+            
+            if (!contestants || contestants.length !== 2) {
+                frame.innerHTML = '<div class="error">❌ Error: Need exactly 2 contestants</div>';
+                return;
+            }
+
+            frame.innerHTML = `
+                <div class="vs-container">
+                    <!-- Contestant 1 -->
+                    <div class="contestant" onclick="voteFor(${contestants[0].id})">
+                        <div class="contestant-card">
+                            <img src="${contestants[0].imageUrl}" alt="${contestants[0].name}">
+                            <div class="contestant-info">
+                                <h3>${contestants[0].name}</h3>
+                                <p>⭐ ${contestants[0].votes.toLocaleString()} votes</p>
+                            </div>
+                        </div>
+                        <button class="vote-btn" id="vote-btn-${contestants[0].id}">
+                            👍 VOTE
+                        </button>
+                    </div>
+
+                    <!-- Contestant 2 -->
+                    <div class="contestant" onclick="voteFor(${contestants[1].id})">
+                        <div class="contestant-card">
+                            <img src="${contestants[1].imageUrl}" alt="${contestants[1].name}">
+                            <div class="contestant-info">
+                                <h3>${contestants[1].name}</h3>
+                                <p>⭐ ${contestants[1].votes.toLocaleString()} votes</p>
+                            </div>
+                        </div>
+                        <button class="vote-btn" id="vote-btn-${contestants[1].id}">
+                            👍 VOTE
+                        </button>
+                    </div>
+
+                    <!-- VS Badge -->
+                    <div class="vs-badge">VS</div>
+                </div>
+            `;
+        }
+
+        async function voteFor(contestantId) {
+            if (hasVoted) {
+                alert('You have already voted!');
+                return;
+            }
+
+            const btn1 = document.getElementById(`vote-btn-${contestantId}`);
+            const allBtns = document.querySelectorAll('.vote-btn');
+            
+            // Disable all buttons
+            allBtns.forEach(btn => {
+                btn.disabled = true;
+                btn.textContent = 'Voting...';
+            });
+
+            try {
+                const result = await submitVote(contestantId);
+                
+                if (result.success) {
+                    hasVoted = true;
+                    btn1.textContent = '✅ VOTED!';
+                    btn1.style.background = '#00cc00';
+                    
+                    allBtns.forEach(btn => {
+                        if (btn !== btn1) {
+                            btn.textContent = '❌';
+                            btn.style.background = '#999';
+                        }
+                    });
+                    
+                    alert('🎉 Thank you for voting!');
+                }
+            } catch (error) {
+                console.error('Vote failed:', error);
+                alert('❌ Vote failed. Please try again.');
+                allBtns.forEach(btn => {
+                    btn.disabled = false;
+                    btn.textContent = '👍 VOTE';
+                });
+            }
+        }
+
+        // ==========================================
+        // INITIALIZE
+        // ==========================================
+        
+        async function init() {
+            try {
+                const data = await fetchContestants();
+                
+                if (data.success && data.contestants) {
+                    renderContestants(data.contestants);
+                } else {
+                    document.getElementById('contestFrame').innerHTML = 
+                        '<div class="error">❌ Failed to load contestants</div>';
+                }
+            } catch (error) {
+                console.error('Error loading contestants:', error);
+                document.getElementById('contestFrame').innerHTML = 
+                    '<div class="error">❌ Error loading data</div>';
+            }
+        }
+
+        // Load contestants when page loads
+        init();
+    </script>
+</body>
+</html>

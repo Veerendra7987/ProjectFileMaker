@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>event listeners</title>
+  <style>
+    .div_style {
+      float: left;
+      width: 300px;
+      height: 450px;
+      margin: 15px;
+      padding: 10px;
+      border: 1px solid #aaaaaa;
+      text-align: center;
+    }
+
+    img {
+      margin: 10px;
+      cursor: grab;
+    }
+
+    .div_style:hover {
+      background-color: #f9f9f9;
+    }
+  </style>
+</head>
+
+<body>
+<button id="btn">Click Me</button>
+
+<!--script>
+  document.getElementById("btn").addEventListener("click", function() {
+    alert("Button was clicked!");
+  });
+</script-->
+<div id="box" style="width:200px; height:200px; background-color:lightblue;"></div>
+
+<script>
+  let box = document.getElementById("box");
+
+  box.addEventListener("mouseover", function() {
+    box.style.backgroundColor = "orange";
+  });
+
+  box.addEventListener("mouseout", function() {
+    box.style.backgroundColor = "lightblue";
+  });
+</script>
+<h3>Hover or Click the Box Below</h3>
+<div id="myBox" style="width:200px; height:200px; background-color:lightgray; border:1px solid black;"></div>
+
+<script>
+  const box1 = document.getElementById("myBox");
+
+  // Click event
+  box1.addEventListener("click", function () {
+    alert("Box was clicked!");
+  });
+
+  // Mouseover event
+  box1.addEventListener("mouseover", function () {
+    box1.style.backgroundColor = "lightgreen";
+  });
+
+  // Mouseout event
+  box1.addEventListener("mouseout", function () {
+    box1.style.backgroundColor = "lightgray";
+  });
+
+  // Click again with different behavior
+  box1.addEventListener("click", function () {
+    console.log("Box clicked - logged in console too!");
+  });
+</script>
+
+<script>
+    function greet() {
+  alert("Hello again!");
+}
+
+btn.addEventListener("click", greet);
+
+// Later you can remove it like this:
+btn.removeEventListener("click", greet);
+
+</script>
+
+
+<h2>Using Event Capturing</h2>
+<pre>    JavaScript supports two event propagation phases:
+    Capturing Phase: Event travels from the outermost element inward.
+    Bubbling Phase (default): Event travels from the target outward (child to parent).</pre>
+</body>
+</html>

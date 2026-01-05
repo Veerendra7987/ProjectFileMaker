@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Drag and Drop Images</title>
+  <style>
+    .div_style {
+      float: left;
+      width: 300px;
+      height: 450px;
+      margin: 15px;
+      padding: 10px;
+      border: 1px solid #aaaaaa;
+      text-align: center;
+    }
+
+    img {
+      margin: 10px;
+      cursor: grab;
+    }
+
+    .div_style:hover {
+      background-color: #f9f9f9;
+    }
+  </style>
+</head>
+
+<body>
+  <h1>Drag and Drop Images</h1>
+
+  <div class="div_style" ondrop="drop(event)" ondragover="allowDrop(event)">
+    <img src="KatrinaKaifImage.webp" width="200" height="200"
+         id="target1" draggable="true"
+         ondragstart="dragStart(event)"
+         ondrag="dragging(event)">
+         
+      <img src="UserProfile.jpg" width="200" height="200"
+          id="target2" draggable="true"
+          ondragstart="dragStart(event)"
+          ondrag="dragging(event)">
+  </div>
+
+  <div class="div_style" ondrop="drop(event)" ondragover="allowDrop(event)">
+    <!-- Images can be dropped here -->
+  </div>
+
+  <p style="clear: both;"></p>
+  <p id="p1"></p>
+
+  <script>
+    function dragStart(event) {
+      event.dataTransfer.setData("text/plain", event.target.id);
+    }
+
+    function dragging(event) {
+      document.getElementById("p1").textContent = "Dragging the image...";
+    }
+
+    function allowDrop(event) {
+      event.preventDefault(); // Necessary to allow dropping
+    }
+
+    function drop(event) {
+      event.preventDefault();
+      const data = event.dataTransfer.getData("text/plain");
+      const draggedElement = document.getElementById(data);
+
+      // Ensure image is not dropped onto another image
+      if (event.target.classList.contains("div_style")) {
+        event.target.appendChild(draggedElement);
+      } else {
+        event.target.parentElement.appendChild(draggedElement);
+      }
+
+      document.getElementById("p1").textContent = "Image dropped!";
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Interactive Page</title>
+  <style>
+    .droptarget {
+      float: left;
+      width: 100px;
+      height: 35px;
+      margin: 15px;
+      padding: 10px;
+      border: 1px solid #aaaaaa;
+    }
+  </style>
+  <script>
+    // Real-time clock function
+    function f1_time() {
+      const d = new Date();
+      const time = d.getHours().toString().padStart(2, '0') + ":" +
+                   d.getMinutes().toString().padStart(2, '0') + ":" +
+                   d.getSeconds().toString().padStart(2, '0');
+      document.frmtym.timetxt.value = time;
+    }
+    setInterval(f1_time, 1000);
+  </script>
+</head>
+
+<body onload="f1_time()">
+  <center>
+    <h2>Displaying Time</h2>
+    <form name="frmtym">
+      <input type="text" name="timetxt" size="8" readonly>
+    </form>
+  </center>
+  <hr>
+
+  <!-- Form Validation -->
+  <script>
+    function f2_validateform() {
+      const uname = document.getElementById("name").value;
+      const upassword = document.getElementById("password").value;
+      if (uname === "") {
+        alert("Name cannot be left blank");
+        return false;
+      } else if (upassword.length < 6) {
+        alert("Password must be at least 6 characters long.");
+        return false;
+      }
+      return true;
+    }
+
+    function f2_emailvalidation() {
+      const email = document.getElementById("email").value;
+      if (!email.includes("@")) {
+        alert("Please enter a valid email address.");
+        document.getElementById("email").focus();
+      }
+    }
+  </script>
+
+  <form name="myform" onsubmit="return f2_validateform()" method="post" action="validpage.html">
+    Email: <input type="text" id="email" name="email" onblur="f2_emailvalidation()" size="20"><br>
+    User Name: <input type="text" id="name" name="name"><br>
+    Password: <input type="password" id="password" name="password"><br>
+    <input type="submit" value="Submit">
+  </form>
+  <hr>
+
+  <!-- Mouse Coordinates -->
+  <script>
+    function f3_coords(event) {
+      document.getElementById("hd2").innerHTML = "X = " + event.clientX + "<br>Y = " + event.clientY;
+    }
+  </script>
+  <p onmousedown="f3_coords(event)">
+    Click this paragraph to display the x and y coordinates of the mouse pointer.
+  </p>
+  <h2 id="hd2"></h2>
+  <hr>
+
+  <!-- Window Resize -->
+  <script>
+    function f4() {
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      document.getElementById("p2").innerHTML = `Window size: width = ${w}, height = ${h}`;
+    }
+    window.onresize = f4;
+  </script>
+  <p>Try to resize the browser window.</p>
+  <p id="p2"></p>
+  <hr>
+
+  <!-- Change Background -->
+  <script>
+    function f5_bgChg(bg) {
+      document.body.style.background = bg;
+    }
+  </script>
+
+  <h2>Change Background Color</h2>
+  <p>Mouse over the squares!</p>
+  <table style="width:300px;height:100px;">
+    <tr>
+      <td onmouseover="f5_bgChg(this.style.backgroundColor)" onmouseout="f5_bgChg('transparent')" style="background-color:Khaki;"><b>A</b></td>
+      <td onmouseover="f5_bgChg(this.style.backgroundColor)" onmouseout="f5_bgChg('transparent')" style="background-color:PaleGreen;"><b>B</b></td>
+      <td onmouseover="f5_bgChg(this.style.backgroundColor)" onmouseout="f5_bgChg('transparent')" style="background-color:Silver;"><b>C</b></td>
+    </tr>
+  </table>
+  <hr>
+
+  <!-- Visibility Toggle -->
+  <p id="p3">This is a paragraph. This is a paragraph. This is a paragraph.</p>
+  <input type="button" value="VISIBILITY ON" onclick="document.getElementById('p3').style.visibility='visible'">
+  <input type="button" value="VISIBILITY OFF" onclick="document.getElementById('p3').style.visibility='hidden'">
+  <hr>
+
+  <!-- Modify Dropdown List -->
+  <script>
+    function f6_txt() {
+      const songName = document.getElementById("song1").value;
+      const songList = document.getElementById("song_list");
+      songList.options[songList.selectedIndex].text = songName;
+      alert(songList.length);
+    }
+
+    function f7_disable() {
+      document.getElementById("song_list").disabled = true;
+    }
+
+    function f7_enable() {
+      document.getElementById("song_list").disabled = false;
+    }
+    
+    function f7_remove() {
+      const x = document.getElementById("song_list");
+      x.remove(x.selectedIndex);
+      alert(x.length);
+    }
+
+    function f7_add() {
+      const s = document.getElementById("song2").value;
+      const x = document.getElementById("song_list");
+      const option = document.createElement("option");
+      option.text = s;
+      x.add(option);
+      alert(x.length);
+    }
+  </script>
+  <form>
+    Select your favourite Song:
+    <select id="song_list">
+      <option>Teri Mitti</option>
+      <option>Burj Khalifa</option>
+      <option>Ae Mere Dil</option>
+      <option>Tare Ginn</option>
+    </select>
+    <br><br>
+    New Song Name: <input type="text" id="song1">
+    <input type="button" onclick="f6_txt()" value="Update Selected Song">
+    <br><br>
+    Add Song: <input type="text" id="song2">
+    <input type="button" onclick="f7_disable()" value="Disable list">
+    <input type="button" onclick="f7_enable()" value="Enable list">
+    <input type="button" onclick="f7_remove()" value="Remove song">
+    <input type="button" onclick="f7_add()" value="Add to List">
+  </form>
+  <hr>
+
+  <!-- Drag and Drop -->
+  <p>Drag the paragraph element between the two rectangles.</p>
+  <div class="droptarget" ondrop="f8_drop(event)" ondragover="f8_allowDrop(event)">
+    <p ondragstart="f8_dragStart(event)" ondrag="f8_dragging(event)" draggable="true" id="dragtarget">Drag This!</p>
+  </div>
+  <div class="droptarget" ondrop="f8_drop(event)" ondragover="f8_allowDrop(event)"></div>
+  <p style="clear:both;"></p>
+  <p id="show_p1"></p>
+
+  <script>
+    function f8_dragStart(event) {
+      event.dataTransfer.setData("text/plain", event.target.id);
+    }
+
+    function f8_dragging(event) {
+      document.getElementById("show_p1").innerHTML = "The element is being dragged...";
+    }
+
+    function f8_allowDrop(event) {
+      event.preventDefault();
+    }
+
+    function f8_drop(event) {
+      event.preventDefault();
+      const data = event.dataTransfer.getData("text/plain");
+      event.target.appendChild(document.getElementById(data));
+      document.getElementById("show_p1").innerHTML = "The element was dropped!";
+    }
+  </script>
+
+  <p><b>drag</b> event is triggered during the drag operation.</p>
+  <p><b>drop</b> event is triggered when the element is released on a drop target.</p>
+  <hr>
+
+  <!-- Error Handling -->
+  <img src="KatrinaKaifImage.webp" onerror="f9()" alt="Broken Image">
+  <p>This image will show an alert if it fails to load.</p>
+
+  <script>
+    function f9() {
+      alert("Error occurred while downloading the image.");
+    }
+  </script>
+</body>
+</html>

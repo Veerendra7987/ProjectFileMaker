@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Hot or Not - Competition</title>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.11.1/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400..700&family=Poppins:wght@400;600;700;900&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { height: 100%; overflow: hidden; }
+    body { font-family: 'Caveat', cursive; background: #fafafa; height: 100vh; width: 100vw; overflow: hidden; position: relative; }
+    .hero-bg { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 0; overflow: hidden; pointer-events: none; }
+    .gradient-orb { position: absolute; border-radius: 50%; filter: blur(100px); opacity: 0.08; animation: float 20s ease-in-out infinite; }
+    .orb-1 { width: 600px; height: 600px; background: radial-gradient(circle, #F73B20, transparent); top: -10%; right: -10%; animation-duration: 25s; }
+    .orb-2 { width: 500px; height: 500px; background: radial-gradient(circle, #ff5238, transparent); bottom: -15%; left: -10%; animation-duration: 20s; animation-delay: 2s; }
+    @keyframes float { 0%, 100% { transform: translate(0, 0) scale(1); } 33% { transform: translate(50px, -80px) scale(1.1); } 66% { transform: translate(-50px, 50px) scale(0.9); } }
+    .tab-container { position: fixed; top: 0; left: 0; right: 0; background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(20px); z-index: 100; display: flex; justify-content: space-between; align-items: center; padding: 15px 20px; box-shadow: 0 4px 20px rgba(247, 59, 32, 0.1); border-bottom: 1px solid rgba(247, 59, 32, 0.15); }
+    .tab-nav { display: flex; gap: 15px; background: rgba(247, 59, 32, 0.05); border-radius: 50px; padding: 8px; border: 1px solid rgba(247, 59, 32, 0.1); }
+    .tab-btn { padding: 12px 35px; font-size: 1.2rem; font-weight: 700; font-family: 'Caveat', cursive; color: rgba(26, 26, 26, 0.6); background: transparent; border: none; border-radius: 50px; cursor: pointer; transition: all 0.3s ease; }
+    .tab-btn.active { background: linear-gradient(135deg, #F73B20, #ff5238); color: white; box-shadow: 0 4px 20px rgba(247, 59, 32, 0.3); }
+    .tab-btn:hover:not(.active) { color: #F73B20; background: rgba(247, 59, 32, 0.1); }
+    .tab-content { display: none; position: fixed; top: 70px; left: 0; right: 0; bottom: 0; overflow: hidden; }
+    .tab-content.active { display: block; }
+    .voting-section { height: 100%; overflow-y: scroll; scroll-snap-type: y mandatory; background: #ffffff; }
+    .competition-card { scroll-snap-align: start; height: 100%; width: 100%; position: relative; display: flex; align-items: center; justify-content: center; }
+    .split-container { width: 100%; height: 100%; display: grid; grid-template-columns: 1fr 1fr; position: relative; }
+    .competitor-side { position: relative; width: 100%; height: 100%; overflow: hidden; cursor: pointer; transition: all 0.3s ease; }
+    .competitor-side:hover { transform: scale(1.01); }
+    .competitor-side.selected { z-index: 10; }
+    .image-wrapper { position: relative; width: 100%; height: 100%; background: #f5f5f5; display: flex; align-items: center; justify-content: center; }
+    .competitor-image { width: 100%; height: 100%; object-fit: contain; }
+    .competitor-overlay { position: absolute; inset: 0; background: rgba(0, 0, 0, 0); transition: all 0.3s ease; pointer-events: none; }
+    .competitor-side:not(.selected) .competitor-overlay { background: rgba(0, 0, 0, 0.2); }
+    .selection-indicator { position: absolute; top: 20px; left: 20px; width: 60px; height: 60px; background: linear-gradient(135deg, #F73B20, #ff5238); border-radius: 50%; display: flex; align-items: center; justify-content: center; opacity: 0; transform: scale(0); transition: all 0.4s ease; box-shadow: 0 10px 30px rgba(247, 59, 32, 0.5); z-index: 20; border: 3px solid white; }
+    .competitor-side.selected .selection-indicator { opacity: 1; transform: scale(1); }
+    .selection-indicator i { color: white; font-size: 2rem; }
+    .user-info-container { position: absolute; bottom: 0; left: 0; right: 0; padding: 15px; background: linear-gradient(to top, rgba(255, 255, 255, 0.98), transparent); z-index: 15; }
+    .user-info-content { background: rgba(247, 59, 32, 0.05); border: 1px solid rgba(247, 59, 32, 0.2); border-radius: 15px; padding: 12px; }
+    .username { color: #1a1a1a; font-size: 1.4rem; font-weight: 700; text-align: center; margin-bottom: 6px; }
+    .user-stats { display: flex; gap: 15px; justify-content: center; color: rgba(26, 26, 26, 0.7); font-size: 1rem; }
+    .stat { display: flex; align-items: center; gap: 8px; }
+    .stat i { color: #F73B20; }
+    .vs-badge-container { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 30; pointer-events: none; }
+    .vs-badge { width: 50px; height: 50px; background: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.8rem; font-weight: 900; color: #F73B20; box-shadow: 0 10px 40px rgba(247, 59, 32, 0.4); animation: pulse 2s infinite; border: 4px solid #F73B20; }
+    @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.15); } }
+    .apply-section { font-family: 'Poppins', sans-serif; background: #fafafa; height: 100%; padding: 40px 20px; overflow-y: auto; }
+    .apply-container { max-width: 900px; margin: 0 auto; }
+    .apply-header { text-align: center; margin-bottom: 40px; }
+    .apply-header h1 { font-size: 2.5rem; font-weight: 900; color: #1a1a1a; margin-bottom: 10px; }
+    .apply-header .fire { color: #F73B20; font-size: 3rem; }
+    .apply-header p { font-size: 1.1rem; color: rgba(26, 26, 26, 0.6); font-weight: 500; }
+    .contest-frame { background: white; border-radius: 20px; padding: 40px; box-shadow: 0 4px 20px rgba(247, 59, 32, 0.1); border: 1px solid rgba(247, 59, 32, 0.15); }
+    .vs-container { display: grid; grid-template-columns: 1fr auto 1fr; gap: 30px; align-items: center; margin-bottom: 30px; }
+    .contestant { position: relative; transition: all 0.4s ease; }
+    .contestant:hover { transform: scale(1.05); }
+    .contestant-card { background: white; border-radius: 16px; overflow: hidden; box-shadow: 0 8px 30px rgba(247, 59, 32, 0.15); border: 2px solid rgba(247, 59, 32, 0.1); }
+    .contestant img { width: 100%; height: 320px; object-fit: contain; background: #f5f5f5; }
+    .apply-vs-badge { width: 70px; height: 70px; background: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 2.2rem; font-weight: 900; color: #F73B20; box-shadow: 0 0 40px rgba(247, 59, 32, 0.3); animation: pulsered 2s infinite; border: 4px solid #F73B20; }
+    @keyframes pulsered { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.15); } }
+    .apply-btn { display: block; width: 100%; max-width: 320px; margin: 0 auto; padding: 18px 40px; font-size: 1.4rem; font-weight: 700; color: white; background: linear-gradient(135deg, #F73B20, #ff5238); border: none; border-radius: 50px; cursor: pointer; transition: all 0.3s ease; box-shadow: 0 6px 20px rgba(247, 59, 32, 0.3); text-transform: uppercase; font-family: 'Poppins', sans-serif; }
+    .apply-btn:hover { transform: translateY(-3px); box-shadow: 0 10px 30px rgba(247, 59, 32, 0.5); }
+    .modal { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.5); z-index: 1000; backdrop-filter: blur(5px); }
+    .modal.active { display: flex; align-items: center; justify-content: center; padding: 20px; }
+    .modal-content { background: white; padding: 45px; border-radius: 20px; width: 100%; max-width: 520px; position: relative; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2); border: 2px solid rgba(247, 59, 32, 0.15); font-family: 'Poppins', sans-serif; }
+    .close-btn { position: absolute; top: 20px; right: 20px; background: #f5f5f5; border: 2px solid rgba(247, 59, 32, 0.2); width: 40px; height: 40px; border-radius: 50%; cursor: pointer; font-size: 1.6rem; color: #F73B20; transition: all 0.3s ease; display: flex; align-items: center; justify-content: center; }
+    .close-btn:hover { background: #F73B20; color: white; transform: rotate(90deg); }
+    .modal-content h2 { color: #1a1a1a; text-align: center; margin-bottom: 35px; font-size: 2rem; font-weight: 800; }
+    .form-group { margin-bottom: 25px; }
+    .form-group label { display: block; color: #1a1a1a; font-size: 1.05rem; margin-bottom: 10px; font-weight: 600; }
+    .form-group input[type="text"] { width: 100%; padding: 12px 16px; border: 2px solid rgba(247, 59, 32, 0.2); border-radius: 12px; font-size: 1rem; transition: all 0.3s ease; }
+    .form-group input:focus { outline: none; border-color: #F73B20; box-shadow: 0 0 0 3px rgba(247, 59, 32, 0.1); }
+    .file-upload { border: 3px dashed rgba(247, 59, 32, 0.3); border-radius: 12px; padding: 40px; text-align: center; cursor: pointer; transition: all 0.3s ease; background: #fafafa; }
+    .file-upload:hover { border-color: #F73B20; background: rgba(247, 59, 32, 0.05); }
+    .file-upload input { display: none; }
+    .file-upload-text { color: rgba(26, 26, 26, 0.6); font-size: 1.05rem; font-weight: 600; }
+    .submit-btn { width: 100%; padding: 16px; font-size: 1.3rem; font-weight: 700; color: white; background: linear-gradient(135deg, #F73B20, #ff5238); border: none; border-radius: 50px; cursor: pointer; transition: all 0.3s ease; box-shadow: 0 6px 20px rgba(247, 59, 32, 0.3); text-transform: uppercase; margin-top: 10px; }
+    .submit-btn:hover { transform: translateY(-3px); box-shadow: 0 10px 30px rgba(247, 59, 32, 0.5); }
+    .result-popup { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.5); backdrop-filter: blur(10px); display: none; align-items: center; justify-content: center; z-index: 9999; }
+    .result-popup.show { display: flex; }
+    .result-content { background: white; padding: 50px; border-radius: 30px; text-align: center; max-width: 400px; border: 3px solid rgba(247, 59, 32, 0.3); box-shadow: 0 20px 60px rgba(247, 59, 32, 0.3); }
+    .result-icon { font-size: 5rem; margin-bottom: 20px; }
+    .result-title { font-size: 2.5rem; color: #F73B20; font-weight: 900; margin-bottom: 10px; }
+    .result-message { font-size: 1.3rem; color: rgba(26, 26, 26, 0.7); margin-bottom: 30px; }
+    .result-btn { padding: 14px 40px; font-size: 1.2rem; font-weight: 700; color: white; background: linear-gradient(135deg, #F73B20, #ff5238); border: none; border-radius: 50px; cursor: pointer; transition: all 0.3s ease; font-family: 'Poppins', sans-serif; }
+    .result-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(247, 59, 32, 0.4); }
+  </style>
+</head>
+<body>
+  <div class="hero-bg">
+    <div class="gradient-orb orb-1"></div>
+    <div class="gradient-orb orb-2"></div>
+  </div>
+
+  <div class="tab-container">
+    <div class="tab-nav">
+      <button class="tab-btn active" data-tab="vote"><i class="bi bi-fire"></i> Vote</button>
+      <button class="tab-btn" data-tab="apply"><i class="bi bi-plus-circle"></i> Apply</button>
+    </div>
+    <div class="status-icon-wrapper">
+      <div class="status-icon-btn" id="statusToggle">
+        <i class="bi bi-clipboard-check-fill"></i>
+        <div class="status-badge">5</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="statusPanel" class="status-panel">
+    <div class="status-header">
+      <h3><i class="bi bi-clipboard-check"></i> My Status</h3>
+      <span class="total-votes-count">5 Votes</span>
+    </div>
+    <div class="status-content">
+      <div class="status-section">
+        <div class="section-title pending-section">
+          <i class="bi bi-clock-history"></i>
+          Pending Votes
+        </div>
+        <div id="pendingVotes"></div>
+      </div>
+      <div class="status-section">
+        <div class="section-title active-section">
+          <i class="bi bi-check-circle-fill"></i>
+          Active Votes
+        </div>
+        <div id="activeVotes"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="voteTab" class="tab-content active">
+    <div class="voting-section" id="votingSection"></div>
+  </div>
+
+  <div id="applyTab" class="tab-content">
+    <div class="apply-section">
+      <div class="apply-container">
+        <div class="apply-header">
+          <h1>Join the Competition <span class="fire">🔥</span></h1>
+          <p>Think you've got what it takes? Apply now!</p>
+        </div>
+        <div class="contest-frame">
+          <div class="vs-container">
+            <div class="contestant">
+              <div class="contestant-card">
+                <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=400" alt="Contestant">
+              </div>
+            </div>
+            <div class="apply-vs-badge">VS</div>
+            <div class="contestant">
+              <div class="contestant-card">
+                <img src="https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?w=400" alt="Contestant">
+              </div>
+            </div>
+          </div>
+          <button class="apply-btn" id="openApplyModal">Apply Now</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="applyModal" class="modal">
+    <div class="modal-content">
+      <div class="close-btn" id="closeModal">×</div>
+      <h2>Submit Your Entry</h2>
+      <form id="applyForm">
+        <div class="form-group">
+          <label>Your Name</label>
+          <input type="text" id="userName" placeholder="Enter your name" required>
+        </div>
+        <div class="form-group">
+          <label>Upload Your Photo</label>
+          <div class="file-upload" id="fileUpload">
+            <input type="file" id="photoInput" accept="image/*">
+            <div class="file-upload-text">
+              <i class="bi bi-cloud-upload" style="font-size: 2rem; color: #F73B20; display: block; margin-bottom: 10px;"></i>
+              Click to upload or drag and drop
+            </div>
+          </div>
+        </div>
+        <button type="submit" class="submit-btn">Submit Application</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="resultPopup" class="result-popup">
+    <div class="result-content">
+      <div class="result-icon">🎉</div>
+      <div class="result-title">Vote Cast!</div>
+      <div class="result-message">Your vote has been recorded</div>
+      <button class="result-btn" id="closeResult">Continue Voting</button>
+    </div>
+  </div>
+
+  <script>
+    const competitions = [
+      {
+        id: 1,
+        competitors: [
+          { id: 'a', name: 'Alex', votes: 245, image: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=500' },
+          { id: 'b', name: 'Jordan', votes: 189, image: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=500' }
+        ]
+      },
+      {
+        id: 2,
+        competitors: [
+          { id: 'c', name: 'Taylor', votes: 312, image: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=500' },
+          { id: 'd', name: 'Morgan', votes: 267, image: 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=500' }
+        ]
+      },
+      {
+        id: 3,
+        competitors: [
+          { id: 'e', name: 'Casey', votes: 198, image: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=500' },
+          { id: 'f', name: 'Sam', votes: 223, image: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=500' }
+        ]
+      }
+    ];
+
+    let currentSelection = {};
+    let myVotes = [];
+    let pendingVotes = [
+      { id: 1, name: 'Alex vs Jordan', image: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=500', votes: 245, status: 'pending', date: '2 hours ago' },
+      { id: 2, name: 'Taylor vs Morgan', image: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=500', votes: 312, status: 'pending', date: '5 hours ago' }
+    ];
+
+    function renderCompetitions() {
+      const container = document.getElementById('votingSection');
+      container.innerHTML = competitions.map(comp => `
+        <div class="competition-card" data-comp-id="${comp.id}">
+          <div class="split-container">
+            ${comp.competitors.map((c, idx) => `
+              <div class="competitor-side" data-competitor-id="${c.id}" data-comp-id="${comp.id}">
+                <div class="image-wrapper" style="background-image: url('${c.image}')">
+                  <img src="${c.image}" alt="${c.name}" class="competitor-image">
+                </div>
+                <div class="competitor-overlay"></div>
+                <div class="selection-indicator">
+                  <i class="bi bi-heart-fill"></i>
+                </div>
+                <div class="user-info-container">
+                  <div class="user-info-content">
+                    <div class="username">${c.name}</div>
+                    <div class="user-stats">
+                      <div class="stat">
+                        <i class="bi bi-heart-fill"></i>
+                        <span>${c.votes}</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+          <div class="vs-badge-container">
+            <div class="vs-badge">VS</div>
+          </div>
+        </div>
+      `).join('');
+
+      document.querySelectorAll('.competitor-side').forEach(el => {
+        el.addEventListener('click', handleVote);
+      });
+    }
+
+    function handleVote(e) {
+      const compId = this.dataset.compId;
+      const competitorId = this.dataset.competitorId;
+      
+      document.querySelectorAll(`[data-comp-id="${compId}"]`).forEach(el => {
+        el.classList.remove('selected');
+      });
+      
+      this.classList.add('selected');
+      currentSelection[compId] = competitorId;
+
+      setTimeout(() => {
+        const comp = competitions.find(c => c.id == compId);
+        const winner = comp.competitors.find(c => c.id === competitorId);
+        winner.votes++;
+        
+        myVotes.push({
+          id: myVotes.length + 1,
+          name: winner.name,
+          image: winner.image,
+          votes: winner.votes,
+          status: 'active',
+          date: 'Just now',
+          competition: `${comp.competitors[0].name} vs ${comp.competitors[1].name}`
+        });
+        
+        updateStatusPanel();
+        showResult();
+        
+        const currentCard = document.querySelector(`.competition-card[data-comp-id="${compId}"]`);
+        const nextCard = currentCard.nextElementSibling;
+        
+        if (nextCard) {
+          nextCard.scrollIntoView({ behavior: 'smooth' });
+        }
+      }, 500);
+    }
+
+    function updateStatusPanel() {
+      const totalVotes = myVotes.length + pendingVotes.length;
+      document.querySelector('.status-badge').textContent = totalVotes;
+      document.querySelector('.total-votes-count').textContent = `${totalVotes} Votes`;
+      
+      const activeContainer = document.getElementById('activeVotes');
+      const pendingContainer = document.getElementById('pendingVotes');
+      
+      if (pendingVotes.length === 0) {
+        pendingContainer.innerHTML = `
+          <div class="empty-status">
+            <i class="bi bi-clock"></i>
+            <p>No pending votes</p>
+          </div>
+        `;
+      } else {
+        pendingContainer.innerHTML = pendingVotes.map(vote => `
+          <div class="vote-item pending">
+            <div class="vote-item-header">
+              <img src="${vote.image}" alt="${vote.name}" class="vote-image">
+              <div class="vote-info">
+                <div class="vote-title">${vote.name}</div>
+                <div class="vote-meta">
+                  <i class="bi bi-calendar3"></i> ${vote.date}
+                </div>
+              </div>
+            </div>
+            <div class="vote-stats">
+              <div class="vote-stat">
+                <i class="bi bi-hourglass-split"></i>
+                <span>Under Review</span>
+              </div>
+              <div class="vote-stat">
+                <i class="bi bi-people-fill"></i>
+                <span>${vote.votes} votes</span>
+              </div>
+            </div>
+          </div>
+        `).join('');
+      }
+      
+      if (myVotes.length === 0) {
+        activeContainer.innerHTML = `
+          <div class="empty-status">
+            <i class="bi bi-heart"></i>
+            <p>No active votes yet</p>
+          </div>
+        `;
+      } else {
+        activeContainer.innerHTML = myVotes.map(vote => `
+          <div class="vote-item active">
+            <div class="vote-item-header">
+              <img src="${vote.image}" alt="${vote.name}" class="vote-image">
+              <div class="vote-info">
+                <div class="vote-title">${vote.name}</div>
+                <div class="vote-meta">
+                  <i class="bi bi-calendar3"></i> ${vote.date}
+                </div>
+              </div>
+            </div>
+            <div class="vote-stats">
+              <div class="vote-stat">
+                <i class="bi bi-fire"></i>
+                <span>Live Now!</span>
+              </div>
+              <div class="vote-stat">
+                <i class="bi bi-people-fill"></i>
+                <span>${vote.votes} votes</span>
+              </div>
+              <div class="vote-stat">
+                <i class="bi bi-trophy-fill"></i>
+                <span>${vote.competition}</span>
+              </div>
+            </div>
+          </div>
+        `).join('');
+      }
+    }
+
+    function showResult() {
+      const popup = document.getElementById('resultPopup');
+      popup.classList.add('show');
+    }
+
+    document.getElementById('closeResult').addEventListener('click', () => {
+      document.getElementById('resultPopup').classList.remove('show');
+    });
+
+    document.getElementById('statusToggle').addEventListener('click', () => {
+      document.getElementById('statusPanel').classList.toggle('active');
+    });
+
+    document.addEventListener('click', (e) => {
+      const statusPanel = document.getElementById('statusPanel');
+      const statusToggle = document.getElementById('statusToggle');
+      if (!statusPanel.contains(e.target) && !statusToggle.contains(e.target)) {
+        statusPanel.classList.remove('active');
+      }
+    });
+
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', function() {
+        const tab = this.dataset.tab;
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+        this.classList.add('active');
+        document.getElementById(tab + 'Tab').classList.add('active');
+      });
+    });
+
+    document.getElementById('openApplyModal').addEventListener('click', () => {
+      document.getElementById('applyModal').classList.add('active');
+    });
+
+    document.getElementById('closeModal').addEventListener('click', () => {
+      document.getElementById('applyModal').classList.remove('active');
+    });
+
+    document.getElementById('fileUpload').addEventListener('click', () => {
+      document.getElementById('photoInput').click();
+    });
+
+    document.getElementById('photoInput').addEventListener('change', (e) => {
+      if (e.target.files.length > 0) {
+        document.querySelector('.file-upload-text').innerHTML = `
+          <i class="bi bi-check-circle" style="font-size: 2rem; color: #00cc00; display: block; margin-bottom: 10px;"></i>
+          ${e.target.files[0].name}
+        `;
+      }
+    });
+
+    document.getElementById('applyForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      document.getElementById('applyModal').classList.remove('active');
+      alert('Application submitted successfully!');
+      document.getElementById('applyForm').reset();
+      document.querySelector('.file-upload-text').innerHTML = `
+        <i class="bi bi-cloud-upload" style="font-size: 2rem; color: #F73B20; display: block; margin-bottom: 10px;"></i>
+        Click to upload or drag and drop
+      `;
+    });
+
+    renderCompetitions();
+    updateStatusPanel();
+  </script>
+</body>
+</html>

@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8" />
+    <title>title</title>
+</head>
+<body>
+    <h1>Creating and Removing Elements</h1>
+    <p>DOM manipulation allows developers to dynamically add or remove elements from a webpage. This is useful for interactive applications such as form handling, to-do lists, dynamic menus, and more.</p>
+    <ol>
+            <li>Creating Elements in the DOM - 
+            JavaScript provides the document.createElement() method to create new elements dynamically. These elements can then be customized with text, attributes, styles, or event listeners before being added to the DOM.
+            <ul> Steps to Create an Element:
+                <li>Use document.createElement("tagName") to create a new element.</li>
+                <li>Set properties like textContent or innerHTML.</li>
+                <li>Use appendChild() or insertBefore() to add it to the document.</li>
+            </ul></li>
+    </ol>
+
+    <h2>Adding a New List Item</h2>
+        <ul id="task-list">
+            <li>Task 1</li>
+            <li>Task 2</li>
+        </ul>
+
+        <button onclick="addTask()">Add Task</button>
+        
+        <script>
+            function addTask() {
+                let newItem = document.createElement("li"); // Create <li>
+                newItem.textContent = "Veerendra"; // Set text
+                document.getElementById("task-list").appendChild(newItem); // Append to list
+            }
+        </script>
+
+<h2>1. Removing Elements from the DOM</h2>
+<ol>We can remove elements using:
+<li>element.remove(); → Directly removes an element.</li>
+<li>parentElement.removeChild(childElement); → Removes a specific child from a parent.</li>
+</ol>
+<p>Removing this Button on Click</p>
+<p id="p_1">Lorem ipsum dolor sit amet consectetur adipisicing elit. Reiciendis id obcaecati accusantium cupiditate beatae saepe molestiae sequi eum corrupti enim, non magnam deserunt repellendus veritatis. Dolore suscipit fugiat est aspernatur!</p>
+<button id="remove-btn" onclick="removeButton()">Remove Me</button>
+<button  onclick="removePara()">Remove Para</button>
+<script>
+    function removeButton() {
+        document.getElementById("remove-btn").remove();
+    }
+    function removePara() {
+        document.getElementById("p_1").remove();
+    }
+</script>
+<h2>2. Deleting a Specific List Item</h2>
+<ul id="task-list1">
+    <li>Task 1 <button onclick="removeTask(this)">Remove</button></li>
+    <li>Task 2 <button onclick="removeTask(this)">Remove</button></li>
+</ul>
+<script>
+    function removeTask(button) {
+        button.parentElement.remove(); // Removes the parent <li>
+    }
+</script>
+
+<ul id="task-list2">
+    <li id="task-1">Task 1</li>
+    <li id="task-2">Task 2</li>
+    <li id="task-3">Task 3</li>
+  </ul>
+  
+  <button onclick="removeTask()">Remove Task 2</button>
+  
+  <script>
+    function removeTask() {
+      let taskList = document.getElementById("task-list2");     // parent element
+      let taskToRemove = document.getElementById("task-2");     // child element
+      taskList.removeChild(taskToRemove);                       // remove child from parent
+    }
+  </script>
+  
+</body>
+</html>

@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hot or Not - Competition</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.11.1/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400..700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Caveat', cursive;
+            background: #1a1a1a;
+            overflow: hidden;
+        }
+
+        /* Main container - full screen snap scrolling */
+        .main-container {
+            height: 100vh;
+            overflow-y: auto;
+            scroll-snap-type: y mandatory;
+            scroll-behavior: smooth;
+        }
+
+        /* Each competition card takes full screen */
+        .competition-card {
+            scroll-snap-align: center;
+            scroll-snap-stop: always;
+            min-height: 100vh;
+            width: 100%;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Split screen layout */
+        .split-container {
+            width: 100%;
+            height: 100vh;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            position: relative;
+        }
+
+        /* Mobile: Stack vertically */
+        @media (max-width: 768px) {
+            .split-container {
+                grid-template-columns: 1fr;
+                grid-template-rows: 1fr 1fr;
+            }
+        }
+
+        /* Each competitor side */
+        .competitor-side {
+            position: relative;
+            width: 100%;
+            height: 50vh;
+            overflow: hidden;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .competitor-side:hover {
+            transform: scale(1.01);
+        }
+
+        .competitor-side.selected {
+            z-index: 10;
+        }
+
+        /* Image fills the entire side */
+        .competitor-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* Overlay effect when not selected */
+        .competitor-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0);
+            transition: all 0.3s ease;
+            pointer-events: none;
+        }
+
+        .competitor-side:not(.selected) .competitor-overlay {
+            background: rgba(0, 0, 0, 0.4);
+        }
+
+        /* Selection border effect */
+        .selection-border {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            border: 0px solid #F73B20;
+            transition: all 0.3s ease;
+            pointer-events: none;
+            z-index: 5;
+        }
+
+        .competitor-side.selected .selection-border {
+            border-width: 8px;
+            box-shadow: inset 0 0 50px rgba(247, 59, 32, 0.6);
+        }
+
+        /* Checkmark indicator */
+        .selection-indicator {
+            position: absolute;
+            top: 30px;
+            left: 50%;
+            transform: translateX(-50%) scale(0);
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, #F73B20, #ff5238);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: all 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            box-shadow: 0 10px 30px rgba(247, 59, 32, 0.8);
+            z-index: 20;
+        }
+
+        .competitor-side.selected .selection-indicator {
+            opacity: 1;
+            transform: translateX(-50%) scale(1);
+        }
+
+        .selection-indicator i {
+            color: white;
+            font-size: 3rem;
+        }
+
+        /* User info at bottom */
+        .user-info-container {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            padding: 30px 20px 80px;
+            background: linear-gradient(to top, rgba(0, 0, 0, 0.9), rgba(0, 0, 0, 0.4), transparent);
+            z-index: 15;
+        }
+
+        .user-info-content {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 20px;
+            padding: 20px;
+        }
+
+        .username {
+            color: white;
+            font-size: 2rem;
+            font-weight: 700;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+            margin-bottom: 10px;
+            text-align: center;
+        }
+
+        .user-stats {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 1.1rem;
+        }
+
+        .stat {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* VS Badge in center */
+        .vs-badge-container {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 30;
+            pointer-events: none;
+        }
+
+        .vs-badge {
+            width: 100px;
+            height: 100px;
+            background: linear-gradient(135deg, #F73B20, #ff5238);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            font-weight: 900;
+            color: white;
+            box-shadow: 0 10px 40px rgba(247, 59, 32, 0.8);
+            animation: pulse 2s infinite;
+            border: 5px solid white;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.15); }
+        }
+
+        /* Timer at top */
+        .timer-container {
+            position: absolute;
+            top: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 90%;
+            max-width: 400px;
+            z-index: 40;
+        }
+
+        .timer-text {
+            text-align: center;
+            color: white;
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.8);
+        }
+
+        .progress-container {
+            width: 100%;
+            height: 12px;
+            background: rgba(255, 255, 255, 0.3);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            overflow: hidden;
+            border: 2px solid rgba(247, 59, 32, 0.3);
+            box-shadow: 0 4px 20px rgba(247, 59, 32, 0.3);
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, #F73B20, #ff5238, #ff6b4a, #FFD32A, #00ff88);
+            transition: width 1s linear;
+            border-radius: 20px;
+            box-shadow: 0 0 20px rgba(247, 59, 32, 0.8);
+        }
+
+        /* Submit button at bottom */
+        .submit-container {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 40;
+        }
+
+        .submit-btn {
+            background: linear-gradient(135deg, #F73B20, #ff5238);
+            color: white;
+            border: none;
+            padding: 18px 50px;
+            font-size: 1.4rem;
+            font-weight: 700;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 30px rgba(247, 59, 32, 0.6);
+            font-family: 'Caveat', cursive;
+            opacity: 0.4;
+            pointer-events: none;
+        }
+
+        .submit-btn.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .submit-btn.active:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 40px rgba(247, 59, 32, 0.8);
+        }
+
+        /* Result popup */
+        .result-popup {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(10px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+        }
+
+        .result-popup.show {
+            display: flex;
+        }
+
+        .result-content {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.98), rgba(255, 250, 245, 0.98));
+            padding: 50px;
+            border-radius: 30px;
+            text-align: center;
+            max-width: 400px;
+            border: 3px solid rgba(247, 59, 32, 0.3);
+            box-shadow: 0 20px 60px rgba(247, 59, 32, 0.6);
+            animation: popIn 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+
+        @keyframes popIn {
+            from { transform: scale(0.7) rotate(-5deg); opacity: 0; }
+            to { transform: scale(1) rotate(0deg); opacity: 1; }
+        }
+
+        .result-icon {
+            font-size: 5rem;
+            margin-bottom: 20px;
+            animation: bounce 1s ease infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        .result-title {
+            font-size: 2.5rem;
+            background: linear-gradient(135deg, #F73B20, #ff5238);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-weight: 900;
+            margin-bottom: 15px;
+        }
+
+        .result-message {
+            font-size: 1.4rem;
+            color: #666;
+            margin-bottom: 30px;
+        }
+
+        .result-message strong {
+            color: #F73B20;
+            font-size: 1.6rem;
+        }
+
+        .next-btn {
+            background: linear-gradient(135deg, #F73B20, #ff5238);
+            color: white;
+            border: none;
+            padding: 18px 50px;
+            font-size: 1.3rem;
+            font-weight: 700;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 25px rgba(247, 59, 32, 0.4);
+            font-family: 'Caveat', cursive;
+        }
+
+        .next-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 35px rgba(247, 59, 32, 0.6);
+        }
+
+        /* Mobile adjustments */
+        @media (max-width: 768px) {
+            .vs-badge {
+                width: 80px;
+                height: 80px;
+                font-size: 2rem;
+            }
+
+            .username {
+                font-size: 1.5rem;
+            }
+
+            .timer-container {
+                width: 95%;
+            }
+
+            .submit-btn {
+                padding: 15px 40px;
+                font-size: 1.2rem;
+            }
+
+            .selection-indicator {
+                width: 60px;
+                height: 60px;
+            }
+
+            .selection-indicator i {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="main-container">
+        <!-- Competition Card 1 -->
+        <div class="competition-card">
+            <div class="split-container">
+                <!-- Left Competitor -->
+                <div class="competitor-side" id="comp1-left" onclick="selectCompetitor('left', 1)">
+                    <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=800&h=1200&fit=crop" 
+                         alt="Competitor" class="competitor-image">
+                    <div class="competitor-overlay"></div>
+                    <div class="selection-border"></div>
+                    <div class="selection-indicator">
+                        <i class="bi bi-check-lg"></i>
+                    </div>
+                    <div class="user-info-container">
+                        <div class="user-info-content">
+                            <div class="username">Sarah</div>
+                            <div class="user-stats">
+                                <div class="stat">
+                                    <i class="bi bi-star-fill"></i>
+                                    <span>8.5</span>
+                                </div>
+                                <div class="stat">
+                                    <i class="bi bi-fire"></i>
+                                    <span>234 votes</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Competitor -->
+                <div class="competitor-side" id="comp1-right" onclick="selectCompetitor('right', 1)">
+                    <img src="https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?w=800&h=1200&fit=crop" 
+                         alt="Competitor" class="competitor-image">
+                    <div class="competitor-overlay"></div>
+                    <div class="selection-border"></div>
+                    <div class="selection-indicator">
+                        <i class="bi bi-check-lg"></i>
+                    </div>
+                    <div class="user-info-container">
+                        <div class="user-info-content">
+                            <div class="username">Michael</div>
+                            <div class="user-stats">
+                                <div class="stat">
+                                    <i class="bi bi-star-fill"></i>
+                                    <span>8.2</span>
+                                </div>
+                                <div class="stat">
+                                    <i class="bi bi-fire"></i>
+                                    <span>198 votes</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- VS Badge -->
+                <div class="vs-badge-container">
+                    <div class="vs-badge">VS</div>
+                </div>
+
+                <!-- Timer -->
+                <div class="timer-container">
+                    <div class="timer-text"><span id="timeLeft1">10</span>s</div>
+                    <div class="progress-container">
+                        <div class="progress-bar" id="progressBar1"></div>
+                    </div>
+                </div>
+
+                <!-- Submit Button -->
+                <div class="submit-container">
+                    <button class="submit-btn" id="submitBtn1" onclick="submitVote(1)">
+                        <i class="bi bi-hand-thumbs-up-fill"></i> Submit Vote
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Competition Card 2 -->
+        <div class="competition-card">
+            <div class="split-container">
+                <div class="competitor-side" id="comp2-left" onclick="selectCompetitor('left', 2)">
+                    <img src="https://images.unsplash.com/photo-1517841905240-472988babdf9?w=800&h=1200&fit=crop" 
+                         alt="Competitor" class="competitor-image">
+                    <div class="competitor-overlay"></div>
+                    <div class="selection-border"></div>
+                    <div class="selection-indicator">
+                        <i class="bi bi-check-lg"></i>
+                    </div>
+                    <div class="user-info-container">
+                        <div class="user-info-content">
+                            <div class="username">Emma</div>
+                            <div class="user-stats">
+                                <div class="stat">
+                                    <i class="bi bi-star-fill"></i>
+                                    <span>8.7</span>
+                                </div>
+                                <div class="stat">
+                                    <i class="bi bi-fire"></i>
+                                    <span>312 votes</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="competitor-side" id="comp2-right" onclick="selectCompetitor('right', 2)">
+                    <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=800&h=1200&fit=crop" 
+                         alt="Competitor" class="competitor-image">
+                    <div class="competitor-overlay"></div>
+                    <div class="selection-border"></div>
+                    <div class="selection-indicator">
+                        <i class="bi bi-check-lg"></i>
+                    </div>
+                    <div class="user-info-container">
+                        <div class="user-info-content">
+                            <div class="username">James</div>
+                            <div class="user-stats">
+                                <div class="stat">
+                                    <i class="bi bi-star-fill"></i>
+                                    <span>8.3</span>
+                                </div>
+                                <div class="stat">
+                                    <i class="bi bi-fire"></i>
+                                    <span>267 votes</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="vs-badge-container">
+                    <div class="vs-badge">VS</div>
+                </div>
+
+                <div class="timer-container">
+                    <div class="timer-text"><span id="timeLeft2">10</span>s</div>
+                    <div class="progress-container">
+                        <div class="progress-bar" id="progressBar2"></div>
+                    </div>
+                </div>
+
+                <div class="submit-container">
+                    <button class="submit-btn" id="submitBtn2" onclick="submitVote(2)">
+                        <i class="bi bi-hand-thumbs-up-fill"></i> Submit Vote
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Result Popup -->
+    <div class="result-popup" id="resultPopup">
+        <div class="result-content">
+            <div class="result-icon">🎉</div>
+            <div class="result-title">Vote Submitted!</div>
+            <div class="result-message">You earned <strong>+10 points</strong></div>
+            <button class="next-btn" onclick="closeResult()">
+                Continue <i class="bi bi-arrow-right"></i>
+            </button>
+        </div>
+    </div>
+
+    <script>
+        let selectedSide = {1: null, 2: null};
+        let timers = {1: 10, 2: 10};
+        let timerIntervals = {};
+        let hasVoted = {1: false, 2: false};
+
+        // Observer to start timer when card is visible
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting && entry.intersectionRatio >= 0.7) {
+                    const cards = document.querySelectorAll('.competition-card');
+                    const cardIndex = Array.from(cards).indexOf(entry.target) + 1;
+                    
+                    if (!hasVoted[cardIndex] && !timerIntervals[cardIndex]) {
+                        startTimer(cardIndex);
+                    }
+                }
+            });
+        }, { threshold: [0.7] });
+
+        // Observe all competition cards
+        document.querySelectorAll('.competition-card').forEach(card => {
+            observer.observe(card);
+        });
+
+        function startTimer(cardNum) {
+            const progressBar = document.getElementById(`progressBar${cardNum}`);
+            const timeLeftSpan = document.getElementById(`timeLeft${cardNum}`);
+
+            timerIntervals[cardNum] = setInterval(() => {
+                timers[cardNum]--;
+                timeLeftSpan.textContent = timers[cardNum];
+                progressBar.style.width = (timers[cardNum] / 10) * 100 + '%';
+
+                if (timers[cardNum] <= 0) {
+                    clearInterval(timerIntervals[cardNum]);
+                    if (!hasVoted[cardNum]) {
+                        autoSubmit(cardNum);
+                    }
+                }
+            }, 1000);
+        }
+
+        function selectCompetitor(side, cardNum) {
+            if (hasVoted[cardNum]) return;
+
+            // Remove selection from both sides
+            document.getElementById(`comp${cardNum}-left`).classList.remove('selected');
+            document.getElementById(`comp${cardNum}-right`).classList.remove('selected');
+
+            // Add selection to clicked side
+            document.getElementById(`comp${cardNum}-${side}`).classList.add('selected');
+            selectedSide[cardNum] = side;
+
+            // Enable submit button
+            document.getElementById(`submitBtn${cardNum}`).classList.add('active');
+        }
+
+        function submitVote(cardNum) {
+            if (!selectedSide[cardNum] || hasVoted[cardNum]) return;
+
+            hasVoted[cardNum] = true;
+            clearInterval(timerIntervals[cardNum]);
+            showResult();
+        }
+
+        function autoSubmit(cardNum) {
+            if (!selectedSide[cardNum]) {
+                // Auto-select random
+                const side = Math.random() > 0.5 ? 'left' : 'right';
+                selectCompetitor(side, cardNum);
+            }
+            hasVoted[cardNum] = true;
+            showResult();
+        }
+
+        function showResult() {
+            document.getElementById('resultPopup').classList.add('show');
+        }
+
+        function closeResult() {
+            document.getElementById('resultPopup').classList.remove('show');
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Document</title>
+</head>
+<body>
+ 
+  <form onsubmit="f1()" id="r1" name="r1">
+     <h1>Enter UserName</h1>
+    <input type="text" id="form1">
+    <input type="submit" value="ok">
+  </form>
+  <script>
+    function f1(){
+      var change = document.getElementById("form1").value
+      alert("Hello " + change + "! Welcome to Hot OR NOt Website");
+    }
+  </script>
+</body>
+</html>

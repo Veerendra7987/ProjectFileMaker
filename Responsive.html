@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+  <meta name="_csrf" th:content="${_csrf.token}">
+  <meta name="_csrf_header" th:content="${_csrf.headerName}">
+  <title>Hot or Not - Competition</title>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.11.1/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400..700&family=Poppins:wght@400;600;700;900&display=swap" rel="stylesheet">
+  <style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    html {  
+        height: 100%;
+        overflow: hidden;
+        -webkit-text-size-adjust: 100%;
+        -moz-text-size-adjust: 100%;
+        -ms-text-size-adjust: 100%;
+    }
+
+    body {
+        font-family: 'Caveat', cursive;
+        background: #fafafa;
+        min-height: 100vh;
+        height: 100vh;
+        width: 100vw;
+        overflow: hidden;
+        position: relative;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+    }
+
+    /* ===== HERO BACKGROUND ===== */
+    .hero-bg {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 0;
+        overflow: hidden;
+        pointer-events: none;
+    }
+
+    .gradient-orb {
+        position: absolute;
+        border-radius: 50%;
+        filter: blur(100px);
+        opacity: 0.08;
+        animation: float 20s ease-in-out infinite;
+        will-change: transform;
+    }
+
+    .orb-1 {
+        width: clamp(300px, 60vw, 600px);
+        height: clamp(300px, 60vw, 600px);
+        background: radial-gradient(circle, #F73B20, transparent);
+        top: -10%;
+        right: -10%;
+        animation-duration: 25s;
+    }
+
+    .orb-2 {
+        width: clamp(250px, 50vw, 500px);
+        height: clamp(250px, 50vw, 500px);
+        background: radial-gradient(circle, #ff5238, transparent);
+        bottom: -15%;
+        left: -10%;
+        animation-duration: 20s;
+        animation-delay: 2s;
+    }
+
+    @keyframes float {
+        0%, 100% { transform: translate(0, 0) scale(1); }
+        33% { transform: translate(50px, -80px) scale(1.1); }
+        66% { transform: translate(-50px, 50px) scale(0.9); }
+    }
+
+    /* ===== TAB CONTAINER - RESPONSIVE ===== */
+    .tab-container {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        z-index: 100;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: clamp(10px, 2vh, 15px) clamp(15px, 3vw, 20px);
+        box-shadow: 0 4px 20px rgba(247, 59, 32, 0.1);
+        border-bottom: 1px solid rgba(247, 59, 32, 0.15);
+        position: relative;
+        min-height: 70px;
+    }
+
+    .tab-nav {
+        display: flex;
+        gap: clamp(8px, 2vw, 15px);
+        background: rgba(247, 59, 32, 0.05);
+        border-radius: 50px;
+        padding: clamp(5px, 1vw, 8px);
+        border: 1px solid rgba(247, 59, 32, 0.1);
+    }
+
+    .tab-btn {
+        padding: clamp(10px, 1.5vh, 12px) clamp(20px, 4vw, 35px);
+        font-size: clamp(1rem, 2.5vw, 1.2rem);
+        font-weight: 700;
+        font-family: 'Caveat', cursive;
+        color: rgba(26, 26, 26, 0.6);
+        background: transparent;
+        border: none;
+        border-radius: 50px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: clamp(5px, 1vw, 8px);
+        white-space: nowrap;
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    .tab-btn i {
+        font-size: clamp(1rem, 2.5vw, 1.2rem);
+    }
+
+    .tab-btn.active {
+        background: linear-gradient(135deg, #F73B20, #ff5238);
+        color: white;
+        box-shadow: 0 4px 20px rgba(247, 59, 32, 0.3);
+    }
+
+    .tab-btn:hover:not(.active) {
+        color: #F73B20;
+        background: rgba(247, 59, 32, 0.1);
+    }
+
+    .tab-btn:active {
+        transform: scale(0.95);
+    }
+
+    /* ===== TOP RIGHT ICONS - RESPONSIVE ===== */
+    .top-right-icons {
+        position: absolute;
+        right: clamp(10px, 3vw, 20px);
+        top: 50%;
+        transform: translateY(-50%);
+        display: flex;
+        gap: clamp(8px, 2vw, 12px);
+        align-items: center;
+        z-index: 150;
+    }
+
+    .info-icon-wrapper,
+    .status-icon-wrapper {
+        position: relative;
+    }
+
+    .info-icon-btn,
+    .status-icon-btn {
+        width: clamp(40px, 8vw, 50px);
+        height: clamp(40px, 8vw, 50px);
+        background: rgba(247, 59, 32, 0.1);
+        border: 2px solid rgba(247, 59, 32, 0.2);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        position: relative;
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    .info-icon-btn:hover,
+    .status-icon-btn:hover {
+        background: rgba(247, 59, 32, 0.2);
+        border-color: #F73B20;
+        transform: scale(1.1);
+    }
+
+    .info-icon-btn:active,
+    .status-icon-btn:active {
+        transform: scale(0.95);
+    }
+
+    .info-icon-btn i,
+    .status-icon-btn i {
+        font-size: clamp(1.2rem, 3vw, 1.5rem);
+        color: #F73B20;
+    }
+
+    .status-badge {
+        position: absolute;
+        top: -5px;
+        right: -5px;
+        background: linear-gradient(135deg, #F73B20, #ff5238);
+        color: white;
+        min-width: clamp(20px, 4vw, 24px);
+        height: clamp(20px, 4vw, 24px);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: clamp(0.65rem, 1.8vw, 0.75rem);
+        font-weight: 700;
+        font-family: 'Poppins', sans-serif;
+        border: 2px solid white;
+        box-shadow: 0 2px 8px rgba(247, 59, 32, 0.4);
+        padding: 2px 4px;
+    }
+
+    /* ===== INSTRUCTIONS POPUP - FULLY RESPONSIVE ===== */
+    .popup-backdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.5);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        z-index: 1000;
+        animation: fadeIn 0.3s ease;
+        padding: clamp(15px, 3vw, 20px);
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .popup-backdrop.show {
+        display: flex;
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; }
+        to { opacity: 1; }
+    }
+
+    .popup {
+        background: white;
+        width: 100%;
+        max-width: min(650px, 95vw);
+        padding: clamp(20px, 4vw, 35px);
+        border-radius: clamp(15px, 3vw, 20px);
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+        animation: popupSlide 0.4s ease-out;
+        max-height: 90vh;
+        overflow-y: auto;
+        font-family: 'Poppins', sans-serif;
+        margin: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    @keyframes popupSlide {
+        from { transform: translateY(-50px) scale(0.9); opacity: 0; }
+        to { transform: translateY(0) scale(1); opacity: 1; }
+    }
+
+    .popup h2 {
+        margin-top: 0;
+        color: #F73B20;
+        font-size: clamp(20px, 4vw, 32px);
+        margin-bottom: clamp(15px, 3vh, 20px);
+        text-align: center;
+        font-weight: 800;
+        line-height: 1.3;
+    }
+
+    .popup h3 {
+        color: #F73B20;
+        font-size: clamp(16px, 3vw, 22px);
+        margin-top: clamp(20px, 3vh, 25px);
+        margin-bottom: clamp(10px, 2vh, 12px);
+        font-weight: 700;
+        line-height: 1.4;
+    }
+
+    .popup p, .popup ol, .popup ul {
+        text-align: left;
+        font-size: clamp(13px, 2.5vw, 16px);
+        line-height: 1.7;
+        color: #333;
+        margin-bottom: clamp(12px, 2vh, 15px);
+    }
+
+    .popup ol, .popup ul {
+        padding-left: clamp(20px, 4vw, 25px);
+    }
+
+    .popup li {
+        margin-bottom: clamp(10px, 2vh, 12px);
+    }
+
+    .popup ol li strong,
+    .popup ul li strong {
+        color: #1a1a1a;
+        font-weight: 700;
+    }
+
+    .popup ul {
+        list-style-type: disc;
+    }
+
+    .popup ul ul {
+        list-style-type: circle;
+        padding-left: clamp(15px, 3vw, 20px);
+        margin-top: clamp(6px, 1vh, 8px);
+    }
+
+    .popup ul ul li {
+        margin-bottom: clamp(6px, 1vh, 8px);
+        font-size: clamp(12px, 2.3vw, 15px);
+    }
+
+    .popup h3:first-of-type {
+        margin-top: clamp(15px, 2vh, 20px);
+    }
+
+    .popup-close-btn {
+        margin-top: clamp(20px, 3vh, 25px);
+        padding: clamp(12px, 2vh, 14px) clamp(20px, 4vw, 25px);
+        background: linear-gradient(135deg, #F73B20, #ff5238);
+        color: white;
+        border: none;
+        border-radius: 50px;
+        cursor: pointer;
+        font-size: clamp(15px, 2.5vw, 18px);
+        font-weight: 700;
+        width: 100%;
+        transition: all 0.3s ease;
+        font-family: 'Poppins', sans-serif;
+        box-shadow: 0 6px 20px rgba(247, 59, 32, 0.3);
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    .popup-close-btn:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 10px 30px rgba(247, 59, 32, 0.5);
+    }
+
+    .popup-close-btn:active {
+        transform: translateY(-1px);
+    }
+
+    /* ===== SUCCESS MESSAGE - RESPONSIVE ===== */
+    .overlay2 {
+        position: fixed;
+        top: clamp(60px, 10vh, 80px);
+        left: 50%;
+        transform: translateX(-50%);
+        display: none;
+        z-index: 9999;
+        width: calc(100% - 30px);
+        max-width: 400px;
+        padding: 0 15px;
+    }
+
+    .overlay2.show {
+        display: block;
+        animation: slideDown 0.3s ease;
+    }
+
+    @keyframes slideDown {
+        from { transform: translate(-50%, -20px); opacity: 0; }
+        to { transform: translate(-50%, 0); opacity: 1; }
+    }
+
+    .successMessage {
+        background-color: rgb(61, 181, 61);
+        color: white;
+        font-size: clamp(0.95rem, 2.5vw, 1.1rem);
+        border-radius: clamp(8px, 2vw, 12px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: clamp(0.85rem, 2vh, 1rem) clamp(1rem, 3vw, 1.5rem);
+        gap: clamp(8px, 2vw, 10px);
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+        width: 100%;
+        word-wrap: break-word;
+    }
+
+    /* ===== TABLET SPECIFIC (768px - 1024px) ===== */
+    @media (min-width: 768px) and (max-width: 1024px) {
+        .tab-container {
+            padding: 12px 25px;
+        }
+
+        .tab-btn {
+            padding: 11px 30px;
+            font-size: 1.15rem;
+        }
+
+        .popup {
+            max-width: 600px;
+            padding: 30px;
+        }
+
+        .info-icon-btn,
+        .status-icon-btn {
+            width: 48px;
+            height: 48px;
+        }
+    }
+
+    /* ===== MOBILE LANDSCAPE ===== */
+    @media (max-width: 768px) and (orientation: landscape) {
+        .popup {
+            max-height: 85vh;
+            padding: 20px;
+        }
+
+        .tab-container {
+            min-height: 60px;
+            padding: 8px 15px;
+        }
+    }
+
+    /* ===== SMALL MOBILE (< 380px) ===== */
+    @media (max-width: 380px) {
+        .tab-btn {
+            padding: 9px 15px;
+            font-size: 0.95rem;
+            gap: 5px;
+        }
+
+        .tab-btn i {
+            font-size: 0.95rem;
+        }
+
+        .top-right-icons {
+            gap: 6px;
+            right: 8px;
+        }
+
+        .info-icon-btn,
+        .status-icon-btn {
+            width: 38px;
+            height: 38px;
+        }
+
+        .info-icon-btn i,
+        .status-icon-btn i {
+            font-size: 1.1rem;
+        }
+
+        .status-badge {
+            min-width: 18px;
+            height: 18px;
+            font-size: 0.6rem;
+        }
+
+        .popup {
+            padding: 18px;
+            border-radius: 12px;
+        }
+
+        .popup h2 {
+            font-size: 18px;
+        }
+
+        .popup h3 {
+            font-size: 15px;
+        }
+
+        .popup p, .popup ol, .popup ul {
+            font-size: 12px;
+        }
+    }
+
+    /* ===== TOUCH DEVICE OPTIMIZATION ===== */
+    @media (hover: none) and (pointer: coarse) {
+        .tab-btn,
+        .info-icon-btn,
+        .status-icon-btn,
+        .popup-close-btn {
+            min-height: 44px;
+            min-width: 44px;
+        }
+    }
+
+    /* ===== ACCESSIBILITY ===== */
+    @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+            animation-duration: 0.01ms !important;
+            animation-iteration-count: 1 !important;
+            transition-duration: 0.01ms !important;
+        }
+    }
+
+    /* ===== DARK MODE SUPPORT ===== */
+    @media (prefers-color-scheme: dark) {
+        body {
+            background: #1a1a1a;
+        }
+
+        .tab-container {
+            background: rgba(30, 30, 30, 0.95);
+            border-bottom: 1px solid rgba(247, 59, 32, 0.3);
+        }
+
+        .popup {
+            background: #2a2a2a;
+            color: #e0e0e0;
+        }
+
+        .popup p, .popup ol, .popup ul {
+            color: #d0d0d0;
+        }
+    }
+  </style>
+</head>
+<body>
+<div class="hero-bg">
+  <div class="gradient-orb orb-1"></div>
+  <div class="gradient-orb orb-2"></div>
+</div>
+
+<!-- ===== INSTRUCTIONS POPUP ===== -->
+<div id="instructionsPopup" class="popup-backdrop">
+    <div class="popup">
+        <h2>📖 How to Play - Voting & Photo Battle</h2>
+        
+        <p>
+            Welcome to the ultimate voting competition! Vote for your favorite contestant or challenge your friends in a photo battle. Here's how it works:
+        </p>
+
+        <h3>📸 Photo Battle Game</h3>
+        
+        <p>
+            A competitive image showdown where Player 1 uploads a photo and starts the competition!
+        </p>
+
+        <ol>
+            <li>
+                <strong>Set the Theme:</strong> Both players agree on a specific category like "Best Nature Shot", "Funniest Selfie", "Best Street Food", or "Throwback Childhood Photo".
+            </li>
+            <li>
+                <strong>Player 1 Uploads:</strong> Player 1 chooses or takes a photo matching the theme and uploads it first. This sets the standard for the round.
+            </li>
+            <li>
+                <strong>Player 2 Responds:</strong> Player 2 must find or take a better photo within the same theme and upload it to compete.
+            </li>
+            <li>
+                <strong>The Voting:</strong> Decide the winner using one of these methods:
+                <ul>
+                    <li><strong>Public Poll:</strong> Upload both photos to Instagram/WhatsApp Story with a poll sticker. Let followers vote!</li>
+                    <li><strong>Neutral Judge:</strong> Send both images to a mutual friend who picks the winner without knowing whose is whose.</li>
+                    <li><strong>Point System:</strong> Both players rate each other's photo out of 10. Higher score wins!</li>
+                </ul>
+            </li>
+            <li>
+                <strong>Winning:</strong> Play Best of 5 rounds. The person who wins the most rounds is the ultimate champion! 🏆
+            </li>
+        </ol>
+
+        <h3>🎮 Popular Voting Games</h3>
+        
+        <ol>
+            <li>
+                <strong>The Voting Game:</strong> Features 200 questions that uncover "hilarious truths" about players. Vote on which person fits a specific question better.
+            </li>
+            <li>
+                <strong>Who's Most Likely To (Couples Edition):</strong> Presents scenarios where both players vote for who is more likely to perform a certain action.
+            </li>
+            <li>
+                <strong>If You Were... (Mattel):</strong> An adult party game that uses "finger voting" to answer ridiculous questions about fellow players.
+            </li>
+            <li>
+                <strong>Truth or Dare (Couples Edition):</strong> Focuses on personal revelations and interactive challenges between two people.
+            </li>
+        </ol>
+
+        <h3>💻 Digital Voting Options</h3>
+        
+        <ul>
+            <li><strong>Quick Draw & Guess:</strong> Online game similar to Pictionary where you draw images and the other person guesses.</li>
+            <li><strong>Custom Poll Makers:</strong> Use tools like Canva Poll Maker to create custom image-based polls.</li>
+            <li><strong>Social Media Challenges:</strong> Instagram and TikTok "This or That" filters for visual voting.</li>
+        </ul>
+
+        <h3>🔥 Game Instructions (This Platform)</h3>
+        
+        <ol>
+            <li><strong>Swipe:</strong> Scroll through different matchups vertically</li>
+            <li><strong>Vote:</strong> Tap on the contestant you think is better</li>
+            <li><strong>Apply:</strong> Submit your own photo to join the competition</li>
+            <li><strong>Track Status:</strong> Click the status icon to see your votes and applications</li>
+        </ol>
+
+        <button class="popup-close-btn" id="closeInstructionsPopup">Got It! Let's Vote 🔥</button>
+    </div>
+</div>
+
+<!-- ===== SUCCESS MESSAGE ===== -->
+<div class="overlay2" id="successOverlay">
+    <div class="successMessage">
+        <i class="bi bi-check-circle-fill"></i>
+        <span>Vote recorded successfully!</span>
+    </div>
+</div>
+
+<!-- ===== TAB CONTAINER ===== -->
+<div class="tab-container">
+  <div class="tab-nav">
+    <button class="tab-btn active" onclick="switchTab('voting')">
+      <i class="bi bi-fire"></i> <span>Vote</span>
+    </button>
+    <button class="tab-btn" onclick="switchTab('apply')">
+      <i class="bi bi-camera-fill"></i> <span>Apply</span>
+    </button>
+  </div>
+
+  <!-- ===== TOP RIGHT ICONS: HOW TO PLAY + STATUS ===== -->
+  <div class="top-right-icons">
+    <!-- How to Play Button -->
+    <div class="info-icon-wrapper">
+        <button type="button" class="info-icon-btn" id="showInstructionsBtn" aria-label="Show instructions">
+            <i class="bi bi-question-circle-fill"></i>
+        </button>
+    </div>
+
+    <!-- Status Icon -->
+    <div class="status-icon-wrapper">
+        <button type="button" class="status-icon-btn" onclick="toggleStatus()" aria-label="View status">
+          <i class="bi bi-clipboard-check-fill"></i>
+          <span class="status-badge" th:text="${totalVotesCount != null ? totalVotesCount : '0'}">5</span>
+        </button>
+    </div>
+  </div>
+</div>
+
+<!-- [ADD YOUR REMAINING HTML CONTENT HERE - VOTING SECTIONS, APPLY SECTIONS, ETC.] -->
+
+<script>
+// Instructions Popup Toggle
+const instructionsPopup = document.getElementById('instructionsPopup');
+const showInstructionsBtn = document.getElementById('showInstructionsBtn');
+const closeInstructionsPopup = document.getElementById('closeInstructionsPopup');
+
+if (showInstructionsBtn) {
+    showInstructionsBtn.addEventListener('click', () => {
+        instructionsPopup.classList.add('show');
+        document.body.style.overflow = 'hidden'; // Prevent background scroll
+    });
+}
+
+if (closeInstructionsPopup) {
+    closeInstructionsPopup.addEventListener('click', () => {
+        instructionsPopup.classList.remove('show');
+        document.body.style.overflow = ''; // Restore scroll
+    });
+}
+
+// Close popup when clicking outside    
+instructionsPopup.addEventListener('click', (e) => {
+    if (e.target === instructionsPopup) {
+        instructionsPopup.classList.remove('show');
+        document.body.style.overflow = '';
+    }
+});
+
+// Close popup on ESC key
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && instructionsPopup.classList.contains('show')) {
+        instructionsPopup.classList.remove('show');
+        document.body.style.overflow = '';
+    }
+});
+
+// Status Panel Toggle
+function toggleStatus() {
+    const panel = document.getElementById('statusPanel');
+    if (panel) {
+        panel.classList.toggle('active');
+    }
+}
+
+// Tab Switching (add this if not already present)
+function switchTab(tabName) {
+    const tabs = document.querySelectorAll('.tab-btn');
+    tabs.forEach(tab => tab.classList.remove('active'));
+    event.target.closest('.tab-btn').classList.add('active');
+    
+    // Add your tab switching logic here
+    console.log('Switched to tab:', tabName);
+}
+
+// Touch device optimization
+if ('ontouchstart' in window) {
+    document.body.classList.add('touch-device');
+}
+
+// Viewport height fix for mobile browsers
+function setVH() {
+    let vh = window.innerHeight * 0.01;
+    document.documentElement.style.setProperty('--vh', `${vh}px`);
+}
+
+setVH();
+window.addEventListener('resize', setVH);
+window.addEventListener('orientationchange', setVH);
+</script>
+</body>
+</html>
